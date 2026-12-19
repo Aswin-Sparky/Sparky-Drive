@@ -2,16 +2,22 @@
 FROM node:20-alpine AS builder
 
 WORKDIR /app
+
+# Copy dependencies
 COPY package*.json ./
 COPY backend/package*.json ./backend/
 
+# Install in backend
 WORKDIR /app/backend
 RUN npm ci
 
+# Copy source and config files from root
+WORKDIR /app
 COPY prisma ./prisma
-COPY tsconfig.json ./
-COPY src ./src
+COPY tsconfig.json ./backend/tsconfig.json
+COPY src ./backend/src
 
+WORKDIR /app/backend
 RUN npm run build && npx prisma generate
 
 # Stage 2: Production Runtime

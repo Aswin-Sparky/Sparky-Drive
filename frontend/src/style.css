@@ -4,11 +4,10 @@
 
 :root, :root.light {
   --bg-gradient:
-    radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.45) 0px, transparent 50%),
-    radial-gradient(at 50% 0%, rgba(245, 243, 255, 0.5) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(254, 244, 244, 0.45) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(240, 253, 250, 0.3) 0px, transparent 50%),
-    #fafcfd;
+    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
+    radial-gradient(at 50% 0%, rgba(37, 99, 235, 0.10) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(250, 204, 21, 0.10) 0px, transparent 45%),
+    #f8fbff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-bold: #0f172a;
@@ -45,10 +44,10 @@
 
 :root.dark {
   --bg-gradient:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 55%),
-    radial-gradient(at 100% 0%, rgba(244, 63, 94, 0.12) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 55%),
-    #090d16;
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.22) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(250, 204, 21, 0.06) 0px, transparent 55%),
+    #090e1a;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-bold: #f8fafc;
@@ -61,11 +60,11 @@
   --input-focus-bg: rgba(255, 255, 255, 0.08);
   --shadow-color: rgba(0, 0, 0, 0.3);
   --shadow-hover: rgba(0, 0, 0, 0.4);
-  --active-nav-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(244, 63, 94, 0.05) 100%);
+  --active-nav-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.18) 0%, rgba(14, 165, 233, 0.08) 100%);
   --active-nav-text: #f8fafc;
-  --active-nav-border: #6366f1;
-  --button-shadow: rgba(99, 102, 241, 0.35);
-  --button-hover-shadow: rgba(99, 102, 241, 0.5);
+  --active-nav-border: #38bdf8;
+  --button-shadow: rgba(37, 99, 235, 0.35);
+  --button-hover-shadow: rgba(37, 99, 235, 0.5);
   --outline-btn-bg: rgba(255, 255, 255, 0.02);
   --outline-btn-border: rgba(255, 255, 255, 0.1);
 
@@ -285,7 +284,7 @@ nav a:not(.active):hover, aside a:not(.active):hover {
 /* Glowing Modern Buttons */
 button.bg-blue-600,
 .bg-blue-600 {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
   border: none !important;
   color: white !important;
   box-shadow: 0 4px 20px var(--button-shadow) !important;
@@ -294,7 +293,7 @@ button.bg-blue-600,
 
 button.bg-blue-600:hover,
 .bg-blue-600:hover {
-  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
   box-shadow: 0 6px 25px var(--button-hover-shadow) !important;
   transform: translateY(-1px);
 }
@@ -385,8 +384,8 @@ aside .card .bg-slate-100 {
 }
 
 aside .card .bg-slate-100 > .bg-blue-600 {
-  background: linear-gradient(90deg, #6366f1 0%, #3b82f6 100%) !important;
-  box-shadow: 0 0 8px rgba(99, 102, 241, 0.6) !important;
+  background: linear-gradient(90deg, #0ea5e9 0%, #2563eb 75%, #facc15 100%) !important;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.55) !important;
   border-radius: 9999px !important;
 }
 

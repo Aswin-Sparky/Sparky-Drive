@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { HardDrive } from 'lucide-react'
+import { Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { BrandLogo } from '@/components/drive/BrandLogo'
 import { GoogleLogo } from '@/components/auth/GoogleLogo'
 import { Input } from '@/components/ui/input'
 import { apiFetch } from '@/lib/api'
@@ -46,11 +47,17 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-5">
-      <Card className="w-full max-w-md p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white"><HardDrive className="h-6 w-6" /></div>
-          <div><h1 className="text-2xl font-extrabold">Login</h1><p className="text-sm text-slate-500">Access your 9Drive gateway.</p></div>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-sky-50 via-white to-blue-50 p-5">
+      <Card className="w-full max-w-md border-blue-100/80 p-6 sm:p-7">
+        <div className="flex items-center gap-3.5">
+          <BrandLogo className="h-12 w-12" />
+          <div>
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-950">Sparky&apos;s Drive</h1>
+              <Zap className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />
+            </div>
+            <p className="text-sm text-slate-500">Sign in to your cloud storage gateway.</p>
+          </div>
         </div>
         <form onSubmit={submit} className="mt-6 grid gap-4">
           <label className="grid gap-2 text-sm font-semibold">Email<Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
@@ -62,7 +69,12 @@ export function LoginPage() {
           <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-slate-400"><span className="h-px flex-1 bg-slate-200" />or<span className="h-px flex-1 bg-slate-200" /></div>
           <Button variant="outline" disabled={googleLoading} onClick={continueWithGoogle}><GoogleLogo />{googleLoading ? 'Redirecting...' : 'Continue with Google'}</Button>
         </div>
-        <p className="mt-5 text-center text-sm text-slate-500">No account? <Link className="font-bold text-blue-600" to="/register">Register</Link></p>
+        <p className="mt-5 text-center text-sm text-slate-500">No account? <Link className="font-bold text-blue-600 hover:underline" to="/register">Register</Link></p>
+        <footer className="mt-5 flex items-center justify-center gap-4 border-t border-slate-200/70 pt-4 text-xs text-slate-500">
+          <Link className="hover:text-blue-600 hover:underline" to="/privacy-policy">Privacy Policy</Link>
+          <span aria-hidden="true">•</span>
+          <Link className="hover:text-blue-600 hover:underline" to="/terms">Terms of Service</Link>
+        </footer>
       </Card>
     </main>
   )

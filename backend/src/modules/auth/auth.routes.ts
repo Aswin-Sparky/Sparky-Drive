@@ -5,6 +5,7 @@ import { prisma } from '../../config/prisma.js'
 import { getGlobalGoogleConfig } from '../google/google-config.js'
 import { env } from '../../config/env.js'
 import { requireAuth, type AuthRequest } from '../../middleware/auth.middleware.js'
+import { createRateLimiter } from '../../middleware/rate-limit.middleware.js'
 import { hashPassword, verifyPassword } from '../../utils/password.js'
 import { encryptText, hashToken, randomToken } from '../../utils/crypto.js'
 import { signAccessToken } from '../../utils/jwt.js'
@@ -13,10 +14,34 @@ import { findOrCreateGoogleUser, isRegistrationOpen, roleForNewUser } from './re
 
 export const authRouter = Router()
 
-const registerSchema = z.object({ name: z.string().min(2), email: z.string().email(), password: z.string().min(8), captchaToken: z.string().optional() })
-const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) })
+const registerSchema = z.object({ name: z.string().trim().min(2).max(191), email: z.string().trim().email().max(191), password: z.string().min(8).max(128) })
+const loginSchema = z.object({ email: z.string().trim().email().max(191), password: z.string().min(1).max(128) })
 const refreshSchema = z.object({ refreshToken: z.string().min(1) })
 const googleExchangeSchema = z.object({ token: z.string().min(1) })
+
+const registerRateLimiter = createRateLimiter({
+  windowMs: 15 * 60_000,
+  max: 10,
+  keyPrefix: 'auth-register',
+  code: 'AUTH_RATE_LIMITED',
+  message: 'Too many registration attempts. Please try again later.',
+})
+
+const loginRateLimiter = createRateLimiter({
+  windowMs: 15 * 60_000,
+  max: 15,
+  keyPrefix: 'auth-login',
+  code: 'AUTH_RATE_LIMITED',
+  message: 'Too many login attempts. Please try again later.',
+})
+
+const tokenRateLimiter = createRateLimiter({
+  windowMs: 15 * 60_000,
+  max: 30,
+  keyPrefix: 'auth-token',
+  code: 'AUTH_RATE_LIMITED',
+  message: 'Too many authentication requests. Please try again later.',
+})
 
 async function createSession(userId: string, req: AuthRequest) {
   const refreshToken = randomToken()
@@ -33,15 +58,6 @@ async function createSession(userId: string, req: AuthRequest) {
   return { accessToken: signAccessToken({ sub: userId, sid: session.id }), refreshToken }
 }
 
-async function verifyCaptcha(token: string | undefined) {
-  if (!env.RECAPTCHA_SECRET_KEY) return true
-  if (!token) return false
-  const form = new URLSearchParams({ secret: env.RECAPTCHA_SECRET_KEY, response: token })
-  const response = await fetch('https://www.google.com/recaptcha/api/siteverify', { method: 'POST', body: form })
-  const data = await response.json() as { success?: boolean }
-  return Boolean(data.success)
-}
-
 authRouter.get('/registration', async (_req, res, next) => {
   try {
     return res.json({ open: await isRegistrationOpen() })
@@ -50,11 +66,10 @@ authRouter.get('/registration', async (_req, res, next) => {
   }
 })
 
-authRouter.post('/register', async (req, res, next) => {
+authRouter.post('/register', registerRateLimiter, async (req, res, next) => {
   try {
     const body = registerSchema.parse(req.body)
     if (!(await isRegistrationOpen())) return res.status(403).json({ code: 'REGISTRATION_DISABLED', message: 'Registration is disabled on this server.' })
-    if (!(await verifyCaptcha(body.captchaToken))) return res.status(400).json({ code: 'CAPTCHA_FAILED', message: 'Captcha verification failed.' })
     const existing = await prisma.user.findUnique({ where: { email: body.email } })
     if (existing) return res.status(409).json({ code: 'AUTH_EMAIL_TAKEN', message: 'Email already registered.' })
     const user = await prisma.user.create({ data: { name: body.name, email: body.email, passwordHash: await hashPassword(body.password), role: await roleForNewUser() } })
@@ -65,7 +80,7 @@ authRouter.post('/register', async (req, res, next) => {
   }
 })
 
-authRouter.post('/login', async (req, res, next) => {
+authRouter.post('/login', loginRateLimiter, async (req, res, next) => {
   try {
     const body = loginSchema.parse(req.body)
     const user = await prisma.user.findUnique({ where: { email: body.email } })
@@ -162,7 +177,7 @@ authRouter.get('/google/callback', async (req, res) => {
   }
 })
 
-authRouter.post('/google/exchange', async (req, res, next) => {
+authRouter.post('/google/exchange', tokenRateLimiter, async (req, res, next) => {
   try {
     const body = googleExchangeSchema.parse(req.body)
     const handoff = await prisma.authHandoff.findFirst({ where: { tokenHash: hashToken(body.token), usedAt: null, expiresAt: { gt: new Date() } }, include: { user: true } })
@@ -175,7 +190,7 @@ authRouter.post('/google/exchange', async (req, res, next) => {
   }
 })
 
-authRouter.post('/refresh', async (req, res, next) => {
+authRouter.post('/refresh', tokenRateLimiter, async (req, res, next) => {
   try {
     const body = refreshSchema.parse(req.body)
     const session = await prisma.userSession.findFirst({ where: { refreshTokenHash: hashToken(body.refreshToken), revokedAt: null, expiresAt: { gt: new Date() } } })

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Download, ExternalLink, FileArchive, FileText, ImageIcon, Play, Table2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { API_URL, apiFetch, formatBytes, formatDate } from '@/lib/api'
@@ -52,9 +52,9 @@ export function PublicFilePage({ embed = false }: { embed?: boolean }) {
   }, [token])
 
   useEffect(() => {
-    document.title = file ? `${file.name} | 9Drive` : 'Shared file | 9Drive'
+    document.title = file ? `${file.name} | Sparky's Drive` : "Shared file | Sparky's Drive"
     return () => {
-      document.title = '9Drive'
+      document.title = "Sparky's Drive"
     }
   }, [file])
 
@@ -126,11 +126,18 @@ export function PublicFilePage({ embed = false }: { embed?: boolean }) {
         </div>
       </header>
 
-      <section className="flex h-screen items-center justify-center px-3 pb-6 pt-20 sm:px-6">
-        <div className="relative h-full w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d12] shadow-2xl shadow-black/40">
+      <section className="flex h-screen flex-col items-center justify-center px-3 pb-3 pt-20 sm:px-6">
+        <div className="relative h-full w-full flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d12] shadow-2xl shadow-black/40">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/[0.06] to-transparent" />
           {preview}
         </div>
+        <footer className="mt-2 flex items-center justify-center gap-3 text-[11px] text-slate-400">
+          <span>Shared via Sparky&apos;s Drive</span>
+          <span aria-hidden="true">•</span>
+          <Link to="/privacy-policy" className="hover:text-white hover:underline">Privacy Policy</Link>
+          <span aria-hidden="true">•</span>
+          <Link to="/terms" className="hover:text-white hover:underline">Terms</Link>
+        </footer>
       </section>
     </main>
   )

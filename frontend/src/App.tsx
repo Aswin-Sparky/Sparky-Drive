@@ -16,6 +16,8 @@ import { PublicFilePage } from '@/pages/PublicFilePage'
 import { ApiManagementPage } from '@/pages/ApiManagementPage'
 import { TrashPage } from '@/pages/TrashPage'
 import { ActivityLogPage } from '@/pages/ActivityLogPage'
+import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage'
+import { TermsPage } from '@/pages/TermsPage'
 import { UploadProvider } from '@/context/UploadContext'
 
 
@@ -29,6 +31,8 @@ function App() {
       <Route path="google-connected" element={<GoogleConnectedPage />} />
       <Route path="public/files/:token" element={<PublicFilePage />} />
       <Route path="public/files/:token/embed" element={<PublicFilePage embed />} />
+      <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+      <Route path="terms" element={<TermsPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<DriveLayout />}>
           <Route index element={<Navigate to="/all-files" replace />} />

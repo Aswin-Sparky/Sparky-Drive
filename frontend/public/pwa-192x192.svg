@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="9Drive">
-  <rect width="192" height="192" rx="42" fill="#2563eb"/>
-  <path fill="#fff" d="M96 28c28 0 50 21 50 47 0 37-34 65-84 90-7 3-14-4-10-11l22-41c-18-8-28-22-28-38 0-26 22-47 50-47Zm0 25c-13 0-23 10-23 22s10 22 23 22 23-10 23-22-10-22-23-22Z"/>
-  <path fill="#bfdbfe" d="M115 119c-8 4-17 9-28 14l-7 14c26-14 46-28 58-45-6 5-13 10-23 17Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Sparky's Drive">
+  <defs>
+    <linearGradient id="sd-bg-192" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="sd-bolt-192" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="#ffffff"/>
+  <path fill="none" stroke="url(#sd-bg-192)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M54 126h-3a30 30 0 0 1-4.8-59.4A39 39 0 0 1 121.5 57a31.5 31.5 0 0 1 16.5 58.2"/>
+  <path fill="#f59e0b" d="M60 66h27l7.5 10.5H126a9 9 0 0 1 9 9v36H51V75a9 9 0 0 1 9-9Z"/>
+  <path fill="url(#sd-bg-192)" d="M48 85.5A7.5 7.5 0 0 1 55.5 78h30l7.5 9h39a7.5 7.5 0 0 1 7.5 7.5l-7.5 39a7.5 7.5 0 0 1-7.5 7.5H51a7.5 7.5 0 0 1-7.5-7.5L48 85.5Z"/>
+  <path fill="#ffffff" d="M93 96a16.5 16.5 0 0 0-15.9 12.3 12 12 0 0 0 2.4 23.7H108a12 12 0 0 0 2.1-23.7A16.5 16.5 0 0 0 93 96Zm0 9 9 9.6h-5.4V126h-7.2v-11.4H84L93 105Z"/>
+  <path fill="url(#sd-bolt-192)" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" d="M153 91.5 127.5 123h13.8l-7.8 25.5L162 115.5h-13.8l4.8-24Z"/>
 </svg>

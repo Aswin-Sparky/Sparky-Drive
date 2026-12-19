@@ -23,7 +23,8 @@ import {
   Info,
   CheckCircle,
   ChevronDown,
-  Upload
+  Upload,
+  Zap
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/drive/BrandLogo'
@@ -128,8 +129,11 @@ function Sidebar({ onNavigate, user, storage, breakdown, onLogout }: { onNavigat
   return (
     <aside className="flex h-full w-64 flex-col border-slate-200/60 bg-slate-50/40 backdrop-blur-xl p-4 lg:border-r">
       <div className="flex items-center gap-2.5 pb-3 pt-1">
-        <BrandLogo className="h-8 w-8" />
-        <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">9Drive</span>
+        <BrandLogo className="h-9 w-9" />
+        <div className="flex items-center gap-1 min-w-0">
+          <span className="truncate text-lg font-extrabold tracking-tight bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 bg-clip-text text-transparent">Sparky&apos;s Drive</span>
+          <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />
+        </div>
       </div>
 
       <div className="flex items-center gap-2.5 border-y border-slate-200/60 py-3 my-3">
@@ -185,6 +189,11 @@ function Sidebar({ onNavigate, user, storage, breakdown, onLogout }: { onNavigat
         <Button variant="danger" size="sm" className="mt-3 w-full justify-start h-10 px-3 text-[13px] font-bold" onClick={onLogout}>
           <LogOut className="h-4 w-4" />Log Out
         </Button>
+        <div className="mt-3 flex items-center justify-center gap-2.5 border-t border-slate-200/60 pt-2.5 text-[11px] font-medium text-slate-400">
+          <NavLink to="/privacy-policy" onClick={onNavigate} className="hover:text-blue-600 hover:underline">Privacy</NavLink>
+          <span aria-hidden="true">•</span>
+          <NavLink to="/terms" onClick={onNavigate} className="hover:text-blue-600 hover:underline">Terms</NavLink>
+        </div>
       </div>
     </aside>
   )
@@ -406,7 +415,8 @@ export function DriveLayout() {
                 </Button>
                 <div className="flex min-w-0 items-center gap-2">
                   <BrandLogo className="h-9 w-9 shrink-0" />
-                  <span className="truncate text-xl font-extrabold tracking-tight">9Drive</span>
+                  <span className="truncate text-lg font-extrabold tracking-tight">Sparky&apos;s Drive</span>
+                  <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />
                 </div>
               </div>
               <div className="flex gap-2">

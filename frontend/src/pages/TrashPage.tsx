@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/drive/PageHeader'
 import { apiFetch, formatBytes } from '@/lib/api'
+import { cn } from '@/lib/utils'
 
 type TrashFile = {
   id: string
@@ -64,7 +65,7 @@ export function TrashPage() {
     try {
       const result = await apiFetch<{ restoredIds: string[]; failed: unknown[] }>('/files/batch/restore', {
         method: 'POST',
-        body: JSON.stringify({ fileIds: ids })
+        body: JSON.stringify({ fileIds: ids }),
       })
       const restoredIds = new Set(result.restoredIds)
       setFiles((prev) => prev.filter((f) => !restoredIds.has(f.id)))
@@ -73,9 +74,11 @@ export function TrashPage() {
         restoredIds.forEach((id) => next.delete(id))
         return next
       })
-      setMessage(result.failed.length > 0
-        ? `Restored ${restoredIds.size} file(s). ${result.failed.length} could not be restored.`
-        : `Successfully restored ${restoredIds.size} file(s).`)
+      setMessage(
+        result.failed.length > 0
+          ? `Restored ${restoredIds.size} file(s). ${result.failed.length} could not be restored.`
+          : `Successfully restored ${restoredIds.size} file(s).`,
+      )
       setMessageType(result.failed.length > 0 ? 'error' : 'success')
       window.dispatchEvent(new Event('9drive:storage-changed'))
     } catch (error) {
@@ -94,7 +97,7 @@ export function TrashPage() {
     try {
       await apiFetch('/files/batch/permanent', {
         method: 'DELETE',
-        body: JSON.stringify({ fileIds: ids })
+        body: JSON.stringify({ fileIds: ids }),
       })
       setFiles((prev) => prev.filter((f) => !ids.includes(f.id)))
       setSelectedIds((prev) => {
@@ -114,18 +117,18 @@ export function TrashPage() {
   }
 
   return (
-    <>
+    <div className="space-y-5">
       <PageHeader
         title="Recycle Bin"
         description="Manage deleted files. Restore them to active folders or delete them permanently."
         actions={
           selectedIds.size > 0 ? (
             <>
-              <Button variant="outline" onClick={() => handleRestore(Array.from(selectedIds))} disabled={loading}>
-                <RotateCcw className="h-4 w-4" /> Restore Selected ({selectedIds.size})
+              <Button variant="outline" size="sm" onClick={() => handleRestore(Array.from(selectedIds))} disabled={loading}>
+                <RotateCcw className="h-3.5 w-3.5" /> Restore Selected ({selectedIds.size})
               </Button>
-              <Button variant="danger" onClick={() => handlePermanentDelete(Array.from(selectedIds))} disabled={loading}>
-                <Trash2 className="h-4 w-4" /> Delete Selected ({selectedIds.size})
+              <Button variant="danger" size="sm" onClick={() => handlePermanentDelete(Array.from(selectedIds))} disabled={loading}>
+                <Trash2 className="h-3.5 w-3.5" /> Delete Selected ({selectedIds.size})
               </Button>
             </>
           ) : null
@@ -134,87 +137,78 @@ export function TrashPage() {
 
       {message ? (
         <p
-          className={`mt-5 rounded-xl p-3 text-sm flex items-center gap-2 ${
-            messageType === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
-          }`}
+          className={cn(
+            'flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-medium',
+            messageType === 'success'
+              ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400'
+              : 'border-rose-500/25 bg-rose-500/10 text-rose-400',
+          )}
         >
           {messageType === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
           {message}
         </p>
       ) : null}
 
-      <Card className="mt-8 overflow-hidden">
+      <Card className="overflow-hidden">
         {files.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center">
-            <Trash2 className="h-12 w-12 text-slate-400 mb-3" />
-            <p className="text-base font-bold">Trash is empty</p>
-            <p className="text-sm text-slate-500 mt-1">Deleted files will appear here.</p>
+            <Trash2 className="mb-3 h-9 w-9 text-[var(--text-muted)]" />
+            <p className="text-sm font-semibold text-[var(--text-primary)]">Trash is empty</p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">Deleted files will appear here.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full border-collapse text-left text-[13px]">
               <thead>
-                <tr className="border-b border-slate-200 text-sm font-semibold text-slate-500">
-                  <th className="p-4 w-12">
+                <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-muted)]">
+                  <th className="w-10 p-3.5">
                     <input
                       type="checkbox"
                       checked={selectedIds.size === files.length && files.length > 0}
                       onChange={toggleSelectAll}
-                      className="rounded border-slate-300"
+                      className="accent-neutral-200 cursor-pointer"
                     />
                   </th>
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Account</th>
-                  <th className="p-4">Size</th>
-                  <th className="p-4">Deleted At</th>
-                  <th className="p-4 text-right">Actions</th>
+                  <th className="p-3.5 font-medium">Name</th>
+                  <th className="p-3.5 font-medium">Account</th>
+                  <th className="p-3.5 font-medium">Size</th>
+                  <th className="p-3.5 font-medium">Deleted At</th>
+                  <th className="p-3.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {files.map((file) => (
-                  <tr key={file.id} className="border-b border-slate-100 hover:bg-slate-50/50 transition">
-                    <td className="p-4">
+                  <tr key={file.id} className="transition-colors hover:bg-[var(--elevated-bg)]/60">
+                    <td className="p-3.5">
                       <input
                         type="checkbox"
                         checked={selectedIds.has(file.id)}
                         onChange={() => toggleSelect(file.id)}
-                        className="rounded border-slate-300"
+                        className="accent-neutral-200 cursor-pointer"
                       />
                     </td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-5 w-5 text-slate-400 shrink-0" />
-                        <span className="font-medium truncate max-w-xs sm:max-w-md block" title={file.name}>
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                        <span className="block max-w-xs truncate font-medium text-[var(--text-primary)] sm:max-w-md" title={file.name}>
                           {file.name}
                         </span>
                       </div>
                     </td>
-                    <td className="p-4 text-sm text-slate-500">
+                    <td className="p-3.5 text-xs text-[var(--text-secondary)]">
                       {file.connectedAccount.email} ({file.provider})
                     </td>
-                    <td className="p-4 text-sm font-semibold">{formatBytes(file.sizeBytes)}</td>
-                    <td className="p-4 text-sm text-slate-500">
+                    <td className="p-3.5 text-xs font-medium tabular-nums text-[var(--text-primary)]">{formatBytes(file.sizeBytes)}</td>
+                    <td className="p-3.5 text-xs tabular-nums text-[var(--text-muted)]">
                       {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(file.deletedAt))}
                     </td>
-                    <td className="p-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleRestore([file.id])}
-                          disabled={loading}
-                          title="Restore"
-                        >
-                          <RotateCcw className="h-4 w-4" />
+                    <td className="p-3.5 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRestore([file.id])} disabled={loading} title="Restore">
+                          <RotateCcw className="h-3.5 w-3.5" />
                         </Button>
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => handlePermanentDelete([file.id])}
-                          disabled={loading}
-                          title="Delete Permanently"
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
+                        <Button variant="danger" size="icon" className="h-8 w-8" onClick={() => handlePermanentDelete([file.id])} disabled={loading} title="Delete Permanently">
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </td>
@@ -225,6 +219,6 @@ export function TrashPage() {
           </div>
         )}
       </Card>
-    </>
+    </div>
   )
 }

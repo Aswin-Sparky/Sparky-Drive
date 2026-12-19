@@ -9,7 +9,7 @@ import {
   FileText,
   Download,
   AlertTriangle,
-  Move
+  Move,
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/drive/PageHeader'
@@ -21,7 +21,7 @@ type AuditLog = {
   action: string
   entityType: string
   entityId: string | null
-  metadata: string | any | null
+  metadata: any
   createdAt: string
 }
 
@@ -50,45 +50,29 @@ export function ActivityLogPage() {
   function getActionBadge(action: string) {
     const act = action.toUpperCase()
     if (act.includes('CREATE') || act.includes('UPLOAD')) {
-      return {
-        bg: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-        icon: Plus,
-        label: action.replace(/_/g, ' ')
-      }
+      return { bg: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400', icon: Plus, label: action.replace(/_/g, ' ') }
     }
     if (act.includes('DELETE') || act.includes('PERMANENT') || act.includes('TRASH')) {
-      return {
-        bg: 'bg-rose-500/10 text-rose-600 border-rose-500/20',
-        icon: Trash2,
-        label: action.replace(/_/g, ' ')
-      }
+      return { bg: 'border-rose-500/25 bg-rose-500/10 text-rose-400', icon: Trash2, label: action.replace(/_/g, ' ') }
     }
     if (act.includes('RESTORE') || act.includes('SYNC')) {
-      return {
-        bg: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-        icon: RefreshCw,
-        label: action.replace(/_/g, ' ')
-      }
+      return { bg: 'border-amber-500/25 bg-amber-500/10 text-amber-400', icon: RefreshCw, label: action.replace(/_/g, ' ') }
     }
     if (act.includes('MOVE')) {
-      return {
-        bg: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20',
-        icon: Move,
-        label: action.replace(/_/g, ' ')
-      }
+      return { bg: 'border-sky-500/25 bg-sky-500/10 text-sky-400', icon: Move, label: action.replace(/_/g, ' ') }
     }
     if (act.includes('DOWNLOAD')) {
-      return {
-        bg: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-        icon: Download,
-        label: action.replace(/_/g, ' ')
-      }
+      return { bg: 'border-sky-500/25 bg-sky-500/10 text-sky-400', icon: Download, label: action.replace(/_/g, ' ') }
     }
-    return {
-      bg: 'bg-slate-500/10 text-slate-600 border-slate-500/20',
-      icon: History,
-      label: action.replace(/_/g, ' ')
-    }
+    return { bg: 'border-[var(--border-default)] bg-[var(--elevated-bg)] text-[var(--text-secondary)]', icon: History, label: action.replace(/_/g, ' ') }
+  }
+
+  function formatBytesLocal(bytes: number) {
+    if (bytes === 0) return '0 B'
+    const k = 1024
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
   function renderMetadata(metadata: any) {
@@ -98,73 +82,61 @@ export function ActivityLogPage() {
       try {
         parsed = JSON.parse(metadata)
       } catch {
-        return <span className="text-slate-500">{metadata}</span>
+        return <span className="text-xs text-[var(--text-muted)]">{metadata}</span>
       }
     }
-
     if (typeof parsed !== 'object') {
-      return <span className="text-slate-500">{String(parsed)}</span>
+      return <span className="text-xs text-[var(--text-muted)]">{String(parsed)}</span>
     }
 
-    // Special metadata keys rendering
     const parts: string[] = []
     if (parsed.name) parts.push(`Name: ${parsed.name}`)
     if (parsed.fileName) parts.push(`File: ${parsed.fileName}`)
     if (parsed.folderName) parts.push(`Folder: ${parsed.folderName}`)
     if (parsed.count !== undefined) parts.push(`Count: ${parsed.count}`)
     if (parsed.sizeBytes !== undefined) {
-      const bytes = Number(parsed.sizeBytes)
-      parts.push(`Size: ${formatBytes(bytes)}`)
+      parts.push(`Size: ${formatBytesLocal(Number(parsed.sizeBytes))}`)
     }
 
     if (parts.length > 0) {
-      return <span className="text-xs text-slate-500 font-medium">{parts.join(' | ')}</span>
+      return <span className="text-xs text-[var(--text-secondary)]">{parts.join(' · ')}</span>
     }
-
-    return <span className="text-xs text-slate-500 font-mono">{JSON.stringify(parsed)}</span>
-  }
-
-  function formatBytes(bytes: number) {
-    if (bytes === 0) return '0 B'
-    const k = 1024
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+    return <span className="font-mono text-[11px] text-[var(--text-muted)]">{JSON.stringify(parsed)}</span>
   }
 
   return (
-    <>
+    <div className="space-y-5">
       <PageHeader
         title="Activity Log"
         description="View audit trails and file activities in your Sparky's Drive workspace."
       />
 
       {error && (
-        <div className="mt-6 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">
-          <AlertTriangle className="h-5 w-5 shrink-0" />
-          <p className="text-sm font-semibold">{error}</p>
+        <div className="flex items-center gap-2.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-400">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <p className="font-medium">{error}</p>
         </div>
       )}
 
-      <Card className="mt-8 overflow-hidden border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-        <div className="border-b border-slate-100 bg-slate-50/50 px-6 py-4">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <History className="h-5 w-5 text-slate-500" />
+      <Card className="overflow-hidden">
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--elevated-bg)] px-5 py-3.5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <History className="h-4 w-4 text-[var(--text-secondary)]" />
             Recent Activity Trail
           </h2>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-[var(--border-subtle)]">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-              <RefreshCw className="h-8 w-8 animate-spin text-blue-600 mb-2" />
-              <p className="text-sm">Loading activity logs...</p>
+            <div className="flex flex-col items-center justify-center py-12 text-[var(--text-muted)]">
+              <RefreshCw className="mb-2 h-6 w-6 animate-spin text-[var(--text-secondary)]" />
+              <p className="text-xs">Loading activity logs...</p>
             </div>
           ) : logs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-slate-400">
-              <History className="h-12 w-12 stroke-[1.5] mb-3 text-slate-300" />
-              <p className="font-semibold text-slate-600">No activity yet</p>
-              <p className="text-sm text-slate-400 mt-1">Actions you perform on your folders and files will appear here.</p>
+            <div className="flex flex-col items-center justify-center py-14 text-[var(--text-muted)]">
+              <History className="mb-2.5 h-9 w-9" />
+              <p className="text-sm font-semibold text-[var(--text-primary)]">No activity yet</p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">Actions you perform on your folders and files will appear here.</p>
             </div>
           ) : (
             logs.map((log) => {
@@ -172,28 +144,26 @@ export function ActivityLogPage() {
               const EntityIcon = log.entityType === 'folder' ? Folder : FileText
 
               return (
-                <div key={log.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 hover:bg-slate-50 transition-colors">
-                  <div className="flex items-start gap-4">
-                    <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl border font-bold shrink-0", badge.bg)}>
-                      <badge.icon className="h-4 w-4" />
+                <div key={log.id} className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-[var(--elevated-bg)]/50 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-3">
+                    <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border', badge.bg)}>
+                      <badge.icon className="h-3.5 w-3.5" />
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900 uppercase tracking-wider text-[11px] px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50">
+                        <span className="rounded-md border border-[var(--border-default)] bg-[var(--elevated-bg)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                           {badge.label}
                         </span>
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                        <div className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
                           <EntityIcon className="h-3.5 w-3.5" />
                           <span>{log.entityType}</span>
                         </div>
                       </div>
-                      <div className="mt-2 flex flex-col gap-0.5">
-                        {renderMetadata(log.metadata)}
-                      </div>
+                      <div className="mt-1.5">{renderMetadata(log.metadata)}</div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-slate-400 self-end sm:self-center">
+                  <div className="flex items-center gap-1.5 self-end text-xs tabular-nums text-[var(--text-muted)] sm:self-center">
                     <Clock className="h-3.5 w-3.5" />
                     <span>{formatDate(log.createdAt)}</span>
                   </div>
@@ -203,6 +173,6 @@ export function ActivityLogPage() {
           )}
         </div>
       </Card>
-    </>
+    </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Cloud, Database, Filter, Gauge, Link2, RefreshCw } from 'lucide-react'
+import { CheckCircle, Cloud, Database, Link2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/drive/PageHeader'
@@ -7,7 +7,14 @@ import { apiFetch, formatBytes } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 type StorageSummary = { totalBytes: string; usedBytes: string; availableBytes: string }
-type ConnectedAccount = { id: string; email: string; displayName?: string | null; provider: string; status: string; storageAccount?: { totalBytes: string | null; usedBytes: string; availableBytes: string | null; lastSyncedAt: string | null } | null }
+type ConnectedAccount = {
+  id: string
+  email: string
+  displayName?: string | null
+  provider: string
+  status: string
+  storageAccount?: { totalBytes: string | null; usedBytes: string; availableBytes: string | null; lastSyncedAt: string | null } | null
+}
 type RoutingMode = 'most_available' | 'round_robin' | 'priority'
 type RoutingPolicy = { mode: RoutingMode; priorityAccountIds: string[]; roundRobinCursor: number }
 
@@ -18,7 +25,7 @@ function providerLabel(provider: string) {
 
 function ProviderIcon({ provider }: { provider: string }) {
   const Icon = provider === 's3' ? Database : Cloud
-  return <Icon className="h-6 w-6" />
+  return <Icon className="h-4 w-4" />
 }
 
 function storageLimitLabel(account: ConnectedAccount) {
@@ -37,10 +44,10 @@ function pct(account: ConnectedAccount) {
   return total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0
 }
 
-function statusColor(percent: number) {
-  if (percent >= 80) return 'bg-red-500 text-red-600'
-  if (percent >= 50) return 'bg-yellow-400 text-yellow-600'
-  return 'bg-emerald-500 text-emerald-600'
+function statusBarColor(percent: number) {
+  if (percent >= 80) return 'bg-rose-500'
+  if (percent >= 50) return 'bg-amber-400'
+  return 'bg-emerald-400'
 }
 
 export function QuotaTrackerPage() {
@@ -95,7 +102,7 @@ export function QuotaTrackerPage() {
   async function connectDrive() {
     const popup = window.open('', 'google-drive-connect', 'width=540,height=720')
     if (popup) {
-      popup.document.write('<html><head><title>Connecting...</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#64748b;}</style></head><body><div style="text-align:center;"><h2>Connecting to Google...</h2><p>Please wait while we redirect you.</p></div></body></html>')
+      popup.document.write('<html><head><title>Connecting...</title><style>body{font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0A0A0A;color:#A0A0A0;}</style></head><body><div style="text-align:center;"><h2>Connecting to Google...</h2><p>Please wait while we redirect you.</p></div></body></html>')
     }
     try {
       const data = await apiFetch<{ url: string }>('/connected-accounts/google/connect-url')
@@ -122,7 +129,10 @@ export function QuotaTrackerPage() {
 
   async function saveRoutingPolicy(nextPolicy: RoutingPolicy) {
     setRoutingPolicy(nextPolicy)
-    const data = await apiFetch<{ policy: RoutingPolicy }>('/storage/routing-policy', { method: 'PATCH', body: JSON.stringify({ mode: nextPolicy.mode, priorityAccountIds: nextPolicy.priorityAccountIds }) })
+    const data = await apiFetch<{ policy: RoutingPolicy }>('/storage/routing-policy', {
+      method: 'PATCH',
+      body: JSON.stringify({ mode: nextPolicy.mode, priorityAccountIds: nextPolicy.priorityAccountIds }),
+    })
     setRoutingPolicy(data.policy)
     setMessage('Upload routing policy updated.')
   }
@@ -142,79 +152,167 @@ export function QuotaTrackerPage() {
     const nextIds = [...ids]
     const [item] = nextIds.splice(index, 1)
     nextIds.splice(target, 0, item)
-    saveRoutingPolicy({ ...routingPolicy, priorityAccountIds: nextIds }).catch((error) => setMessage(error instanceof Error ? error.message : 'Failed to update routing policy'))
+    saveRoutingPolicy({ ...routingPolicy, priorityAccountIds: nextIds }).catch((error) =>
+      setMessage(error instanceof Error ? error.message : 'Failed to update routing policy'),
+    )
   }
 
   return (
-    <>
-      <PageHeader title="Quota Tracker" description="Track and manage connected provider storage limits." actions={<><Button variant="outline" onClick={() => setAutoRefresh(!autoRefresh)}><CheckCircle className="h-4 w-4" />Auto-refresh {autoRefresh ? 'On' : 'Off'}</Button><Button variant="outline" onClick={refresh} disabled={refreshing}><RefreshCw className={refreshing ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />{refreshing ? 'Refreshing...' : 'Refresh'}</Button><Button onClick={connectDrive}><Link2 className="h-4 w-4" />Connect Drive</Button></>} />
-      {message ? <p className="mt-5 rounded-xl bg-blue-50 p-3 text-sm text-blue-700">{message}</p> : null}
+    <div className="space-y-5">
+      <PageHeader
+        title="Quota Tracker"
+        description="Track and manage connected provider storage limits and upload routing."
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>
+              <CheckCircle className={cn('h-3.5 w-3.5', autoRefresh && 'text-emerald-400')} />
+              Auto-refresh {autoRefresh ? 'On' : 'Off'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={refresh} disabled={refreshing}>
+              <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
+              {refreshing ? 'Refreshing...' : 'Refresh'}
+            </Button>
+            <Button size="sm" onClick={connectDrive}>
+              <Link2 className="h-3.5 w-3.5" />
+              Connect Drive
+            </Button>
+          </>
+        }
+      />
 
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-        <Card className="p-5"><p className="text-sm text-slate-500">Total Storage</p><p className="mt-2 text-2xl font-extrabold">{formatBytes(summary?.totalBytes)}</p></Card>
-        <Card className="p-5"><p className="text-sm text-slate-500">Used Storage</p><p className="mt-2 text-2xl font-extrabold">{formatBytes(summary?.usedBytes)}</p></Card>
-        <Card className="p-5"><p className="text-sm text-slate-500">Available</p><p className="mt-2 text-2xl font-extrabold">{formatBytes(summary?.availableBytes)}</p></Card>
-        <Card className="p-5"><p className="text-sm text-slate-500">Accounts</p><p className="mt-2 text-2xl font-extrabold">{accounts.length}</p></Card>
-      </div>
+      {message ? (
+        <p className="rounded-lg border border-[var(--border-default)] bg-[var(--elevated-bg)] px-3.5 py-2.5 text-xs text-[var(--text-primary)]">
+          {message}
+        </p>
+      ) : null}
 
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Button variant="outline"><Filter className="h-4 w-4" />All Providers</Button>
-        <Button variant="outline">All Accounts</Button>
-        <Button variant="soft"><Gauge className="h-4 w-4" />Most available</Button>
-      </div>
-
-      <Card className="mt-6 p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <h2 className="text-lg font-extrabold">Upload Routing</h2>
-            <p className="mt-1 text-sm text-slate-500">Choose how new uploads pick connected storage accounts.</p>
-          </div>
-          <label className="grid gap-2 text-sm font-semibold lg:w-64">Routing mode<select className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm" value={routingPolicy.mode} onChange={(event) => saveRoutingPolicy({ ...routingPolicy, mode: event.target.value as RoutingMode }).catch((error) => setMessage(error instanceof Error ? error.message : 'Failed to update routing policy'))}><option value="most_available">Most available</option><option value="round_robin">Round robin</option><option value="priority">Priority order</option></select></label>
+      <Card className="grid grid-cols-2 divide-y divide-[var(--border-subtle)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Total Storage</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{formatBytes(summary?.totalBytes)}</p>
         </div>
-        <div className="mt-4 grid gap-3">
-          {orderedAccounts().map((account, index) => <div key={account.id} className="flex flex-col gap-3 rounded-xl bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-600"><ProviderIcon provider={account.provider} /></div>
-              <div><p className="font-semibold">{account.displayName || account.email}</p><p className="text-sm text-slate-500">{providerLabel(account.provider)} · {formatBytes(account.storageAccount?.usedBytes)} used · {availableLabel(account)} free</p></div>
-            </div>
-            <div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => moveAccount(account.id, -1)} disabled={index === 0}>Up</Button><Button variant="outline" size="sm" onClick={() => moveAccount(account.id, 1)} disabled={index === accounts.length - 1}>Down</Button></div>
-          </div>)}
-          {accounts.length === 0 ? <p className="text-sm text-slate-500">Connect storage accounts to configure routing.</p> : null}
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Used Storage</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{formatBytes(summary?.usedBytes)}</p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Available</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{formatBytes(summary?.availableBytes)}</p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Accounts</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{accounts.length}</p>
         </div>
       </Card>
 
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
+      <Card className="p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Upload Routing Policy</h2>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">Choose how new uploads select connected storage accounts.</p>
+          </div>
+          <label className="grid gap-1.5 text-xs font-medium text-[var(--text-secondary)] lg:w-64">
+            Routing mode
+            <select
+              className="sd-input h-9 rounded-lg px-2.5 text-xs"
+              value={routingPolicy.mode}
+              onChange={(event) =>
+                saveRoutingPolicy({ ...routingPolicy, mode: event.target.value as RoutingMode }).catch((error) =>
+                  setMessage(error instanceof Error ? error.message : 'Failed to update routing policy'),
+                )
+              }
+            >
+              <option value="most_available">Most available</option>
+              <option value="round_robin">Round robin</option>
+              <option value="priority">Priority order</option>
+            </select>
+          </label>
+        </div>
+        <div className="mt-4 grid gap-2.5">
+          {orderedAccounts().map((account, index) => (
+            <div
+              key={account.id}
+              className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--elevated-bg)] p-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--card-bg)] text-[var(--text-primary)]">
+                  <ProviderIcon provider={account.provider} />
+                </div>
+                <div>
+                  <p className="text-[13px] font-medium text-[var(--text-primary)]">{account.displayName || account.email}</p>
+                  <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                    {providerLabel(account.provider)} · {formatBytes(account.storageAccount?.usedBytes)} used · {availableLabel(account)} free
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => moveAccount(account.id, -1)} disabled={index === 0}>
+                  Up
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => moveAccount(account.id, 1)} disabled={index === accounts.length - 1}>
+                  Down
+                </Button>
+              </div>
+            </div>
+          ))}
+          {accounts.length === 0 ? <p className="text-xs text-[var(--text-muted)]">Connect storage accounts to configure routing.</p> : null}
+        </div>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-2">
         {accounts.length === 0 ? (
           <Card className="col-span-full p-8 text-center">
-            <Cloud className="mx-auto h-10 w-10 text-blue-600" />
-            <h2 className="mt-4 text-xl font-extrabold">No connected drives</h2>
-            <p className="mt-2 text-sm text-slate-500">Connect Google Drive or S3-compatible storage to start tracking quota.</p>
-            <Button className="mt-5" onClick={connectDrive}><Link2 className="h-4 w-4" />Connect Drive</Button>
+            <Cloud className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
+            <h2 className="mt-3 text-base font-semibold">No connected drives</h2>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">Connect Google Drive or S3-compatible storage to start tracking quota.</p>
+            <Button size="sm" className="mt-4" onClick={connectDrive}>
+              <Link2 className="h-3.5 w-3.5" />
+              Connect Drive
+            </Button>
           </Card>
-        ) : accounts.map((account) => {
-          const percent = pct(account)
-          const color = statusColor(percent)
-          return (
-            <Card key={account.id} className="overflow-hidden p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white"><ProviderIcon provider={account.provider} /></div>
-                  <div><h2 className="font-extrabold">{providerLabel(account.provider)}</h2><p className="text-sm text-slate-500">{account.email}</p></div>
+        ) : (
+          accounts.map((account) => {
+            const percent = pct(account)
+            const barColor = statusBarColor(percent)
+            return (
+              <Card key={account.id} className="overflow-hidden p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--elevated-bg)] text-[var(--text-primary)]">
+                      <ProviderIcon provider={account.provider} />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-[var(--text-primary)]">{providerLabel(account.provider)}</h2>
+                      <p className="truncate text-xs text-[var(--text-secondary)]">{account.email}</p>
+                    </div>
+                  </div>
+                  <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => sync(account.id)} disabled={syncingAccountId === account.id}>
+                    <RefreshCw className={cn('h-3.5 w-3.5', syncingAccountId === account.id && 'animate-spin')} />
+                  </Button>
                 </div>
-                <div className="flex gap-2"><Button variant="outline" size="icon" onClick={() => sync(account.id)} disabled={syncingAccountId === account.id}><RefreshCw className={syncingAccountId === account.id ? 'h-5 w-5 animate-spin' : 'h-5 w-5'} /></Button></div>
-              </div>
-              <div className="mt-6">
-                <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2 font-semibold"><span className={cn('h-3 w-3 rounded-full', color.split(' ')[0])} />storage</span>
-                  <span className="font-bold">{percent}%</span>
+                <div className="mt-5">
+                  <div className="mb-2 flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 font-medium text-[var(--text-secondary)]">
+                      <span className={cn('h-2 w-2 rounded-full', barColor)} />
+                      Storage usage
+                    </span>
+                    <span className="font-semibold tabular-nums text-[var(--text-primary)]">{percent}%</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--elevated-bg)]">
+                    <div className={cn('h-full rounded-full transition-all', barColor)} style={{ width: `${percent}%` }} />
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-xs tabular-nums text-[var(--text-muted)]">
+                    <span>
+                      {formatBytes(account.storageAccount?.usedBytes)} / {storageLimitLabel(account)}
+                    </span>
+                    <span>Available {availableLabel(account)}</span>
+                  </div>
                 </div>
-                <div className="h-2 rounded-full bg-slate-100"><div className={cn('h-full rounded-full', color.split(' ')[0])} style={{ width: `${percent}%` }} /></div>
-                <div className="mt-3 flex items-center justify-between text-sm text-slate-500"><span>{formatBytes(account.storageAccount?.usedBytes)} / {storageLimitLabel(account)}</span><span>Available {availableLabel(account)}</span></div>
-              </div>
-            </Card>
-          )
-        })}
+              </Card>
+            )
+          })
+        )}
       </div>
-    </>
+    </div>
   )
 }

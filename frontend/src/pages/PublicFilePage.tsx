@@ -76,18 +76,18 @@ export function PublicFilePage({ embed = false }: { embed?: boolean }) {
 
   if (failed) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0f1117] p-6 text-white">
-        <div className="max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center shadow-2xl shadow-black/30">
-          <FileArchive className="mx-auto h-12 w-12 text-slate-400" />
-          <h1 className="mt-5 text-2xl font-extrabold">Shared file not found</h1>
-          <p className="mt-2 text-sm text-slate-400">Link may be expired, disabled, or deleted.</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#0A0A0A] p-6 text-[#F5F5F5]">
+        <div className="max-w-md rounded-xl border border-[#252525] bg-[#111111] p-8 text-center">
+          <FileArchive className="mx-auto h-10 w-10 text-[#707070]" />
+          <h1 className="mt-4 text-lg font-semibold">Shared file not found</h1>
+          <p className="mt-1.5 text-xs text-[#A0A0A0]">Link may be expired, disabled, or deleted.</p>
         </div>
       </main>
     )
   }
 
   if (!file) {
-    return <main className="flex min-h-screen items-center justify-center bg-[#0f1117] text-sm font-semibold text-slate-400">Loading shared file...</main>
+    return <main className="flex min-h-screen items-center justify-center bg-[#0A0A0A] text-xs font-medium text-[#A0A0A0]">Loading shared file...</main>
   }
 
   const preview = (
@@ -105,38 +105,37 @@ export function PublicFilePage({ embed = false }: { embed?: boolean }) {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#101218] text-white">
-      <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#17191f]/95 px-4 shadow-lg shadow-black/20 backdrop-blur sm:px-6">
+    <main className="min-h-screen overflow-hidden bg-[#0A0A0A] text-[#F5F5F5]">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-[#222222] bg-[#101010]/95 px-4 backdrop-blur sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-slate-100">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#252525] bg-[#171717] text-[#F5F5F5]">
             {fileIcon(file, kind)}
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-bold text-white sm:text-base">{file.name}</h1>
-            <p className="truncate text-xs text-slate-400">{formatBytes(file.sizeBytes)} • Uploaded {formatDate(file.createdAt)}</p>
+            <h1 className="truncate text-xs font-semibold text-[#F5F5F5] sm:text-sm">{file.name}</h1>
+            <p className="truncate text-[11px] tabular-nums text-[#A0A0A0]">{formatBytes(file.sizeBytes)} • Uploaded {formatDate(file.createdAt)}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <a href={`/public/files/${token}/embed`} target="_blank" rel="noreferrer" className="hidden sm:block">
-            <Button variant="ghost" className="text-slate-100 hover:bg-white/10"><ExternalLink className="h-4 w-4" />Embed</Button>
+            <Button variant="ghost" size="sm"><ExternalLink className="h-3.5 w-3.5" />Embed</Button>
           </a>
           <a href={downloadUrl} download>
-            <Button variant="outline" className="border-white/10 bg-white/10 text-white hover:bg-white/15"><Download className="h-4 w-4" />Download</Button>
+            <Button variant="outline" size="sm"><Download className="h-3.5 w-3.5" />Download</Button>
           </a>
         </div>
       </header>
 
-      <section className="flex h-screen flex-col items-center justify-center px-3 pb-3 pt-20 sm:px-6">
-        <div className="relative h-full w-full flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d12] shadow-2xl shadow-black/40">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/[0.06] to-transparent" />
+      <section className="flex h-screen flex-col items-center justify-center px-3 pb-3 pt-18 sm:px-6">
+        <div className="relative h-full w-full flex-1 overflow-hidden rounded-xl border border-[#252525] bg-[#080808]">
           {preview}
         </div>
-        <footer className="mt-2 flex items-center justify-center gap-3 text-[11px] text-slate-400">
+        <footer className="mt-2 flex items-center justify-center gap-3 text-[11px] text-[#707070]">
           <span>Shared via Sparky&apos;s Drive</span>
           <span aria-hidden="true">•</span>
-          <Link to="/privacy-policy" className="hover:text-white hover:underline">Privacy Policy</Link>
+          <Link to="/privacy-policy" className="hover:text-[#F5F5F5] hover:underline">Privacy Policy</Link>
           <span aria-hidden="true">•</span>
-          <Link to="/terms" className="hover:text-white hover:underline">Terms</Link>
+          <Link to="/terms" className="hover:text-[#F5F5F5] hover:underline">Terms</Link>
         </footer>
       </section>
     </main>

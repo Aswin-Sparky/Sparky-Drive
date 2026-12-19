@@ -1,30 +1,32 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
-import { Outlet, useOutletContext, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Outlet, useOutletContext, NavLink, useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   Bell,
+  BookOpen,
   Braces,
-  FileArchive,
+  CheckCircle,
+  ChevronDown,
+  ChevronsUpDown,
+  Clock,
+  FolderOpen,
   Gauge,
+  HardDrive,
+  HelpCircle,
   History,
+  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
-  MoreVertical,
   Search,
   Settings,
   Share2,
+  ShieldCheck,
   SlidersHorizontal,
-  Star,
   Sun,
   Trash2,
-  X,
-  ShieldCheck,
-  HardDrive,
-  Info,
-  CheckCircle,
-  ChevronDown,
   Upload,
-  Zap
+  X,
+  Zap,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/drive/BrandLogo'
@@ -35,15 +37,19 @@ import { clearAuthSession, getStoredUser, updateStoredUser, type AuthUser } from
 import { getGravatarUrl } from '@/lib/gravatar'
 import { cn } from '@/lib/utils'
 
-const menu = [
-  { label: 'All Files', icon: FileArchive, href: '/all-files' },
-  { label: 'Quota Tracker', icon: Gauge, href: '/quota' },
-  { label: 'Shared With Me', icon: Share2, href: '/shared' },
-  { label: 'Starred', icon: Star, href: '/starred', disabled: true },
+const workspaceMenu = [
+  { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+  { label: 'All Files', icon: FolderOpen, href: '/all-files' },
+  { label: 'Recent', icon: Clock, href: '/recent' },
+  { label: 'Shared', icon: Share2, href: '/shared' },
   { label: 'Recycle Bin', icon: Trash2, href: '/trash' },
+]
+
+const systemMenu = [
+  { label: 'Quota Tracker', icon: Gauge, href: '/quota' },
   { label: 'Activity Log', icon: History, href: '/activity' },
-  { label: 'Setting', icon: Settings, href: '/settings' },
   { label: 'API Keys', icon: Braces, href: '/api' },
+  { label: 'Settings', icon: Settings, href: '/settings' },
 ]
 
 type StorageSummary = {
@@ -52,74 +58,99 @@ type StorageSummary = {
   availableBytes: string
 }
 
-type StorageBreakdown = {
-  photo: string
-  video: string
-  document: string
+type ConnectedAccount = {
+  id: string
+  email: string
+  provider: string
+  status?: string
 }
 
-function SystemInfoDropdown({ storage }: { storage: any }) {
-  const activeGoogle = storage?.accounts?.filter((a: any) => a.provider === 'google_drive' && a.status === 'connected') ?? []
+function SystemInfoDropdown({
+  accounts,
+  storage,
+}: {
+  accounts: ConnectedAccount[]
+  storage: StorageSummary | null
+}) {
+  const activeGoogle = accounts.filter((a) => a.provider === 'google_drive' && a.status === 'connected')
 
   return (
-    <div className="absolute right-0 top-12 z-50 w-[min(calc(100vw-2rem),22rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/15">
-      <div className="border-b border-slate-200 px-4 py-3 bg-slate-50/50">
-        <p className="text-sm font-extrabold text-slate-950">Workspace Status & Info</p>
-        <p className="text-xs text-slate-500">Overview of your connections & guidelines</p>
+    <div className="absolute right-0 top-11 z-50 w-[min(calc(100vw-2rem),21rem)] overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--card-bg)] shadow-2xl shadow-black/50">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--elevated-bg)] px-4 py-3">
+        <p className="text-[13px] font-semibold text-[var(--text-primary)]">Workspace Status</p>
+        <p className="text-xs text-[var(--text-secondary)]">Connected storage and gateway info</p>
       </div>
-      <div className="max-h-96 overflow-y-auto p-4 space-y-4">
-        {/* Connection status */}
+      <div className="max-h-96 space-y-4 overflow-y-auto p-4">
         <div>
-          <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Connection Status</h4>
+          <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            Connections
+          </h4>
           <div className="mt-2 space-y-2">
-            <div className="flex items-center justify-between text-xs rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-              <span className="font-semibold text-slate-700">Google Drive accounts</span>
-              <span className={activeGoogle.length > 0 ? "text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-100" : "text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full font-bold border border-amber-100"}>
+            <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--elevated-bg)] px-3 py-2 text-xs">
+              <span className="font-medium text-[var(--text-secondary)]">Google Drive</span>
+              <span
+                className={cn(
+                  'rounded-full px-2 py-0.5 text-[11px] font-medium',
+                  activeGoogle.length > 0
+                    ? 'bg-emerald-500/15 text-emerald-400'
+                    : 'bg-amber-500/15 text-amber-400',
+                )}
+              >
                 {activeGoogle.length} Connected
               </span>
             </div>
-            {activeGoogle.map((acc: any) => (
-              <p key={acc.id} className="text-[11px] text-slate-500 truncate px-2.5">— {acc.email}</p>
+            {activeGoogle.map((acc) => (
+              <p key={acc.id} className="truncate px-2 text-[11px] text-[var(--text-muted)]">
+                • {acc.email}
+              </p>
             ))}
           </div>
         </div>
 
-        {/* Database & engine status */}
         <div>
-          <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><HardDrive className="h-3.5 w-3.5 text-blue-500" /> Storage Engine</h4>
-          <div className="mt-2 text-xs text-slate-600 space-y-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-            <p>• <b>DB Type:</b> SQLite (Local Database)</p>
-            <p>• <b>Upload Folder:</b> Google Drive dedicated <code>9drive</code></p>
-            <p>• <b>Max Upload Size:</b> 5 GB per stream</p>
+          <h4 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            <HardDrive className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+            Gateway Storage
+          </h4>
+          <div className="mt-2 space-y-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--elevated-bg)] p-3 text-xs text-[var(--text-secondary)]">
+            <div className="flex justify-between">
+              <span className="text-[var(--text-muted)]">Combined Used</span>
+              <span className="font-medium tabular-nums text-[var(--text-primary)]">{formatBytes(storage?.usedBytes)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[var(--text-muted)]">Total Capacity</span>
+              <span className="font-medium tabular-nums text-[var(--text-primary)]">{formatBytes(storage?.totalBytes)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[var(--text-muted)]">Drive Folder</span>
+              <code className="text-[11px] text-[var(--text-primary)]">9drive</code>
+            </div>
           </div>
-        </div>
-
-        {/* Tips & Guides */}
-        <div>
-          <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><Info className="h-3.5 w-3.5 text-indigo-500" /> Usage Tips</h4>
-          <ul className="mt-2 text-[11px] text-slate-500 list-disc list-inside space-y-1 pl-1">
-            <li>Virtual folders exist only in your SQLite database.</li>
-            <li>Physical files are always uploaded straight to Google Drive.</li>
-            <li>Use the Sync button to fetch changes made directly on Drive.</li>
-          </ul>
         </div>
       </div>
     </div>
   )
 }
 
-function Sidebar({ onNavigate, user, storage, breakdown, onLogout }: { onNavigate?: () => void; user: AuthUser | null; storage: StorageSummary | null; breakdown: StorageBreakdown; onLogout: () => void }) {
+function Sidebar({
+  onNavigate,
+  user,
+  storage,
+  accounts,
+  onLogout,
+}: {
+  onNavigate?: () => void
+  user: AuthUser | null
+  storage: StorageSummary | null
+  accounts: ConnectedAccount[]
+  onLogout: () => void
+}) {
   const used = Number(storage?.usedBytes ?? 0)
   const total = Number(storage?.totalBytes ?? 0)
   const progress = total > 0 ? Math.min(100, (used / total) * 100) : 0
   const [profileImageUrl, setProfileImageUrl] = useState('')
   const [avatarError, setAvatarError] = useState(false)
-  const items = [
-    ['Photo', formatBytes(breakdown.photo), 'bg-lime-500'],
-    ['Video', formatBytes(breakdown.video), 'bg-yellow-400'],
-    ['Document', formatBytes(breakdown.document), 'bg-cyan-400'],
-    ['Free Storage', formatBytes(storage?.availableBytes), 'bg-orange-500'],
-  ]
 
   useEffect(() => {
     setAvatarError(false)
@@ -127,82 +158,169 @@ function Sidebar({ onNavigate, user, storage, breakdown, onLogout }: { onNavigat
   }, [user?.email])
 
   return (
-    <aside className="flex h-full w-64 flex-col border-slate-200/60 bg-slate-50/40 backdrop-blur-xl p-4 lg:border-r">
-      <div className="flex items-center gap-2.5 pb-3 pt-1">
-        <BrandLogo className="h-9 w-9" />
-        <div className="flex items-center gap-1 min-w-0">
-          <span className="truncate text-lg font-extrabold tracking-tight bg-gradient-to-r from-sky-500 via-blue-600 to-blue-700 bg-clip-text text-transparent">Sparky&apos;s Drive</span>
-          <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2.5 border-y border-slate-200/60 py-3 my-3">
-        {!profileImageUrl || avatarError ? (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-bold text-white shadow-sm border border-blue-400/20">
-            {(user?.name ?? user?.email ?? 'U').trim().charAt(0).toUpperCase()}
+    <aside className="sd-sidebar flex h-full w-60 flex-col border-r p-3.5">
+      {/* Brand */}
+      <div className="flex items-center justify-between px-1.5 py-1.5">
+        <Link to="/dashboard" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0">
+          <BrandLogo className="h-7 w-7" />
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="truncate text-[14px] font-semibold tracking-tight text-[var(--text-primary)]">
+              Sparky&apos;s Drive
+            </span>
+            <Zap className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
           </div>
-        ) : (
-          <img
-            src={profileImageUrl}
-            alt="User avatar"
-            className="h-8 w-8 rounded-full border border-slate-200 object-cover"
-            onError={() => setAvatarError(true)}
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold text-slate-900 leading-none">{user?.name ?? 'User'}</p>
-          <p className="truncate text-xs text-slate-500 mt-1">{user?.email ?? 'Loading...'}</p>
-        </div>
-        <MoreVertical className="h-4 w-4 text-slate-400" />
+        </Link>
       </div>
 
-      <nav className="grid gap-1">
-        {menu.map((item) => item.disabled ? (
-          <button key={item.label} type="button" disabled className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-xl px-3.5 text-[13px] font-bold text-slate-400 opacity-60">
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </button>
-        ) : (
-          <NavLink key={item.label} to={item.href} onClick={onNavigate} className={({ isActive }) => cn('inline-flex h-10 items-center gap-2.5 rounded-xl px-3.5 text-[13px] font-bold transition-all border border-transparent', isActive ? 'bg-blue-600/10 text-blue-600 border-blue-600/10 shadow-sm' : 'text-slate-600 hover:bg-slate-200/50 hover:text-slate-900')}>
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
+      {/* Workspace / Account Selector */}
+      <Link
+        to="/settings"
+        onClick={onNavigate}
+        className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--elevated-bg)] px-2.5 py-2 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--elevated-hover)]"
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className={cn(
+              'h-2 w-2 shrink-0 rounded-full',
+              accounts.length > 0 ? 'bg-emerald-500' : 'bg-amber-400',
+            )}
+          />
+          <span className="truncate text-xs font-medium text-[var(--text-primary)]">
+            {accounts.length > 0
+              ? `${accounts.length} Connected Drive${accounts.length === 1 ? '' : 's'}`
+              : 'Connect Storage'}
+          </span>
+        </div>
+        <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+      </Link>
 
-      <div className="mt-auto border-t border-slate-200/60 pt-4 text-[13px]">
-        <div className="mb-3 space-y-1.5">
-          {items.map(([label, value, color]) => (
-            <div key={label} className="flex items-center justify-between text-slate-500 font-medium">
-              <span className="flex items-center gap-1.5"><span className={cn('h-1.5 w-1.5 rounded-full', color)} />{label}</span>
-              <span className="font-semibold text-slate-700">{value}</span>
+      {/* Navigation */}
+      <div className="mt-5 flex-1 space-y-5 overflow-y-auto pr-0.5">
+        <div>
+          <p className="px-2.5 text-[11px] font-medium text-[var(--text-muted)]">Platform</p>
+          <nav className="mt-1.5 grid gap-0.5" aria-label="Workspace navigation">
+            {workspaceMenu.map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.href}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    'flex h-8.5 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors border',
+                    isActive
+                      ? 'border-[var(--border-default)] bg-[var(--elevated-bg)] text-[var(--text-primary)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--elevated-bg)]/60 hover:text-[var(--text-primary)]',
+                  )
+                }
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div>
+          <p className="px-2.5 text-[11px] font-medium text-[var(--text-muted)]">Storage &amp; System</p>
+          <nav className="mt-1.5 grid gap-0.5" aria-label="System navigation">
+            {systemMenu.map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.href}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    'flex h-8.5 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors border',
+                    isActive
+                      ? 'border-[var(--border-default)] bg-[var(--elevated-bg)] text-[var(--text-primary)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--elevated-bg)]/60 hover:text-[var(--text-primary)]',
+                  )
+                }
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* Bottom Storage Card + Links + User */}
+      <div className="mt-4 space-y-3 pt-3 border-t border-[var(--border-subtle)]">
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--card-bg)] p-3">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-medium uppercase tracking-wider text-[var(--text-muted)]">Storage</span>
+            <span className="tabular-nums font-medium text-[var(--text-primary)]">
+              {total > 0 ? `${Math.round(progress)}%` : '0%'}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs font-medium tabular-nums text-[var(--text-primary)]">
+            {formatBytes(storage?.usedBytes)} <span className="text-[var(--text-muted)]">of {formatBytes(storage?.totalBytes)}</span>
+          </p>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--elevated-bg)]">
+            <div
+              className="h-full rounded-full bg-[var(--text-primary)] transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <Link
+            to="/quota"
+            onClick={onNavigate}
+            className="mt-2.5 inline-block text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+          >
+            View quota details →
+          </Link>
+        </div>
+
+        <div className="space-y-0.5 px-1">
+          <NavLink
+            to="/privacy-policy"
+            onClick={onNavigate}
+            className="flex h-7 items-center gap-2 rounded-md px-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+            Privacy Policy
+          </NavLink>
+          <NavLink
+            to="/terms"
+            onClick={onNavigate}
+            className="flex h-7 items-center gap-2 rounded-md px-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            Terms of Service
+          </NavLink>
+        </div>
+
+        <div className="flex items-center gap-2.5 border-t border-[var(--border-subtle)] pt-3 px-1">
+          {!profileImageUrl || avatarError ? (
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--elevated-bg)] text-xs font-semibold text-[var(--text-primary)]">
+              {(user?.name ?? user?.email ?? 'U').trim().charAt(0).toUpperCase()}
             </div>
-          ))}
-        </div>
-        <div className="flex justify-between text-sm font-bold text-slate-700">
-          <span>{formatBytes(storage?.usedBytes)} used</span>
-          <span className="text-slate-400">{formatBytes(storage?.totalBytes)}</span>
-        </div>
-        <div className="my-2 h-1.5 rounded-full bg-slate-200/60 overflow-hidden">
-          <div className="h-full rounded-full bg-blue-600 transition-all duration-300" style={{ width: `${progress}%` }} />
-        </div>
-        <Button variant="danger" size="sm" className="mt-3 w-full justify-start h-10 px-3 text-[13px] font-bold" onClick={onLogout}>
-          <LogOut className="h-4 w-4" />Log Out
-        </Button>
-        <div className="mt-3 flex items-center justify-center gap-2.5 border-t border-slate-200/60 pt-2.5 text-[11px] font-medium text-slate-400">
-          <NavLink to="/privacy-policy" onClick={onNavigate} className="hover:text-blue-600 hover:underline">Privacy</NavLink>
-          <span aria-hidden="true">•</span>
-          <NavLink to="/terms" onClick={onNavigate} className="hover:text-blue-600 hover:underline">Terms</NavLink>
+          ) : (
+            <img
+              src={profileImageUrl}
+              alt="User avatar"
+              className="h-7 w-7 rounded-full border border-[var(--border-default)] object-cover"
+              onError={() => setAvatarError(true)}
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium text-[var(--text-primary)]">{user?.name ?? 'User'}</p>
+            <p className="truncate text-[11px] text-[var(--text-muted)]">{user?.email ?? 'Loading...'}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            title="Log out"
+            aria-label="Log out"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--elevated-bg)] hover:text-rose-400 cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
     </aside>
   )
-}
-
-type ConnectedAccount = {
-  id: string
-  email: string
-  provider: string
 }
 
 export type DriveLayoutContext = {
@@ -221,7 +339,6 @@ export function DriveLayout() {
   const [searchValue, setSearchValue] = useState(searchParams.get('q') ?? '')
   const [user, setUser] = useState<AuthUser | null>(getStoredUser())
   const [storage, setStorage] = useState<StorageSummary | null>(null)
-  const [breakdown, setBreakdown] = useState<StorageBreakdown>({ photo: '0', video: '0', document: '0' })
   const [infoOpen, setInfoOpen] = useState(false)
   const [headerActions, setHeaderActions] = useState<ReactNode>(null)
   const { uploadProgress, setUploadProgress, retryFailedUpload } = useUpload()
@@ -232,7 +349,6 @@ export function DriveLayout() {
     return 'dark'
   })
 
-  // Advanced search states
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([])
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [filterKind, setFilterKind] = useState(searchParams.get('kind') ?? '')
@@ -266,23 +382,25 @@ export function DriveLayout() {
     localStorage.setItem('9drive:theme', theme)
   }, [theme])
 
+  // Clear child page header actions when changing routes so stale buttons don't linger
+  useEffect(() => {
+    setHeaderActions(null)
+  }, [location.pathname])
+
   function toggleTheme() {
     setTheme((t) => (t === 'light' ? 'dark' : 'light'))
   }
 
   async function loadSidebarStats() {
-    await Promise.all([
-      apiFetch<StorageSummary>('/storage/summary').then(setStorage),
-      apiFetch<StorageBreakdown>('/storage/breakdown').then(setBreakdown),
-    ])
+    await apiFetch<StorageSummary>('/storage/summary').then(setStorage)
   }
 
   async function loadConnectedAccounts() {
     try {
       const data = await apiFetch<{ accounts: ConnectedAccount[] }>('/connected-accounts')
       setAccounts(data.accounts)
-    } catch (e) {
-      console.error('Failed to load accounts for filter dropdown', e)
+    } catch {
+      // ignore
     }
   }
 
@@ -298,10 +416,8 @@ export function DriveLayout() {
       const max = searchParams.get('maxSize')
       return max ? String(Math.round(Number(max) / (1024 * 1024))) : ''
     })
-
     const rawStart = searchParams.get('startDate')
     setFilterStartDate(rawStart ? rawStart.split('T')[0] : '')
-
     const rawEnd = searchParams.get('endDate')
     setFilterEndDate(rawEnd ? rawEnd.split('T')[0] : '')
   }, [searchParams])
@@ -318,13 +434,10 @@ export function DriveLayout() {
     if (activeFolderId && location.pathname === '/all-files') {
       nextParams.set('folderId', activeFolderId)
     }
-
     const q = searchValue.trim()
     if (q) nextParams.set('q', q)
-
     if (filterKind) nextParams.set('kind', filterKind)
     if (filterAccountId) nextParams.set('accountId', filterAccountId)
-
     if (filterMinSize) {
       const bytes = Number(filterMinSize) * 1024 * 1024
       if (!isNaN(bytes)) nextParams.set('minSize', String(bytes))
@@ -333,14 +446,8 @@ export function DriveLayout() {
       const bytes = Number(filterMaxSize) * 1024 * 1024
       if (!isNaN(bytes)) nextParams.set('maxSize', String(bytes))
     }
-
-    if (filterStartDate) {
-      nextParams.set('startDate', new Date(filterStartDate).toISOString())
-    }
-    if (filterEndDate) {
-      nextParams.set('endDate', new Date(filterEndDate).toISOString())
-    }
-
+    if (filterStartDate) nextParams.set('startDate', new Date(filterStartDate).toISOString())
+    if (filterEndDate) nextParams.set('endDate', new Date(filterEndDate).toISOString())
     setFiltersOpen(false)
     navigate({ pathname: '/all-files', search: nextParams.toString() })
   }
@@ -361,7 +468,6 @@ export function DriveLayout() {
     }
     const q = searchValue.trim()
     if (q) nextParams.set('q', q)
-
     navigate({ pathname: '/all-files', search: nextParams.toString() })
   }
 
@@ -379,191 +485,283 @@ export function DriveLayout() {
       .catch(() => undefined)
     loadSidebarStats().catch(() => undefined)
     loadConnectedAccounts().catch(() => undefined)
-    window.addEventListener('9drive:storage-changed', loadSidebarStats)
-    return () => window.removeEventListener('9drive:storage-changed', loadSidebarStats)
+    const onStorageChange = () => {
+      loadSidebarStats().catch(() => undefined)
+      loadConnectedAccounts().catch(() => undefined)
+    }
+    window.addEventListener('9drive:storage-changed', onStorageChange)
+    return () => window.removeEventListener('9drive:storage-changed', onStorageChange)
   }, [])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setInfoOpen(false)
+      if (event.key === 'Escape') {
+        setInfoOpen(false)
+        setFiltersOpen(false)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-white">
-      <div className="flex min-h-screen w-full flex-col bg-white lg:h-screen lg:overflow-hidden lg:flex-row">
+    <main className="sd-shell min-h-screen w-full overflow-x-hidden">
+      <div className="flex min-h-screen w-full flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
+        {/* Desktop Sidebar */}
         <div className="hidden lg:block lg:h-screen lg:shrink-0">
-          <Sidebar user={user} storage={storage} breakdown={breakdown} onLogout={logout} />
+          <Sidebar user={user} storage={storage} accounts={accounts} onLogout={logout} />
         </div>
-        <div className={cn('fixed inset-0 z-40 bg-slate-950/40 transition-opacity lg:hidden', sidebarOpen ? 'opacity-100' : 'pointer-events-none opacity-0')} onClick={() => setSidebarOpen(false)} />
-        <div className={cn('fixed inset-y-0 left-0 z-50 transform bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden', sidebarOpen ? 'translate-x-0' : '-translate-x-full')}>
-          <div className="absolute right-4 top-4 z-10">
-            <Button variant="outline" size="icon" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}>
-              <X className="h-5 w-5" />
+
+        {/* Mobile Drawer Backdrop */}
+        <div
+          className={cn(
+            'fixed inset-0 z-40 bg-black/70 transition-opacity lg:hidden',
+            sidebarOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+          )}
+          onClick={() => setSidebarOpen(false)}
+        />
+
+        {/* Mobile Drawer */}
+        <div
+          className={cn(
+            'fixed inset-y-0 left-0 z-50 transform shadow-2xl transition-transform duration-200 ease-out lg:hidden',
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+          )}
+        >
+          <div className="absolute right-3 top-3 z-10">
+            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}>
+              <X className="h-4 w-4" />
             </Button>
           </div>
-          <Sidebar user={user} storage={storage} breakdown={breakdown} onLogout={logout} onNavigate={() => setSidebarOpen(false)} />
+          <Sidebar
+            user={user}
+            storage={storage}
+            accounts={accounts}
+            onLogout={logout}
+            onNavigate={() => setSidebarOpen(false)}
+          />
         </div>
-        <section className="min-w-0 flex-1 p-4 sm:p-6 lg:h-screen lg:overflow-y-auto lg:p-8">
-          <header className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center justify-between gap-3 lg:hidden">
-              <div className="flex min-w-0 items-center gap-3">
-                <Button variant="outline" size="icon" aria-label="Open sidebar" onClick={() => setSidebarOpen(true)}>
-                  <Menu className="h-5 w-5" />
-                </Button>
-                <div className="flex min-w-0 items-center gap-2">
-                  <BrandLogo className="h-9 w-9 shrink-0" />
-                  <span className="truncate text-lg font-extrabold tracking-tight">Sparky&apos;s Drive</span>
-                  <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="icon" aria-label="Toggle theme" onClick={toggleTheme}>
-                  {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-                </Button>
-                <div className="relative shrink-0">
-                  <Button variant="outline" size="icon" className="relative" aria-label="System info" aria-expanded={infoOpen} onClick={() => setInfoOpen(!infoOpen)}>
-                    <Bell className="h-5 w-5" />
-                    {!infoOpen ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-600" /> : null}
+
+        {/* Main Content Canvas */}
+        <section className="sd-main min-w-0 flex-1 lg:h-screen lg:overflow-y-auto">
+          <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:px-8 lg:py-6">
+            {/* Top Bar */}
+            <header className="mb-6 flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center justify-between gap-3 lg:hidden">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Open sidebar" onClick={() => setSidebarOpen(true)}>
+                    <Menu className="h-4 w-4" />
                   </Button>
-                  {infoOpen ? <SystemInfoDropdown storage={storage} /> : null}
+                  <div className="flex min-w-0 items-center gap-2">
+                    <BrandLogo className="h-7 w-7" />
+                    <span className="truncate text-sm font-semibold tracking-tight">Sparky&apos;s Drive</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Toggle theme" onClick={toggleTheme}>
+                    {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                  </Button>
+                  <div className="relative shrink-0">
+                    <Button variant="outline" size="icon" className="relative h-8 w-8" aria-label="System info" aria-expanded={infoOpen} onClick={() => setInfoOpen(!infoOpen)}>
+                      <Bell className="h-4 w-4" />
+                      {!infoOpen ? <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" /> : null}
+                    </Button>
+                    {infoOpen ? <SystemInfoDropdown accounts={accounts} storage={storage} /> : null}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="relative w-full min-w-0 flex-1 lg:max-w-sm xl:max-w-xl">
-              <form onSubmit={searchFiles} className="relative w-full">
-                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-                <Input value={searchValue} onChange={(event) => setSearchValue(event.target.value)} placeholder="Search Documents" className="pl-11 pr-12" />
-                <button type="button" onClick={() => setFiltersOpen(!filtersOpen)} className={cn("absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 transition-colors", filtersOpen && "text-blue-600 hover:text-blue-700")} aria-label="Search filters"><SlidersHorizontal className="h-5 w-5" /></button>
-              </form>
 
-              {filtersOpen && (
-                <div className="absolute left-0 right-0 top-12 z-50 rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span className="text-sm font-extrabold text-slate-950">Advanced Search Filters</span>
-                    <button type="button" onClick={clearFilters} className="text-xs font-bold text-blue-600 hover:text-blue-700">Clear All</button>
-                  </div>
+              {/* Search */}
+              <div className="relative w-full min-w-0 flex-1 lg:max-w-md">
+                <form onSubmit={searchFiles} className="relative w-full">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <Input
+                    value={searchValue}
+                    onChange={(event) => setSearchValue(event.target.value)}
+                    placeholder="Search files and folders..."
+                    className="pl-9 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFiltersOpen(!filtersOpen)}
+                    className={cn(
+                      'absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer',
+                      filtersOpen && 'text-[var(--text-primary)]',
+                    )}
+                    aria-label="Search filters"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                  </button>
+                </form>
 
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    {/* File Kind */}
-                    <div>
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">File Type</label>
-                      <select value={filterKind} onChange={(e) => setFilterKind(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="">All Types</option>
-                        <option value="image">Image</option>
-                        <option value="video">Video</option>
-                        <option value="pdf">PDF</option>
-                        <option value="doc">Document</option>
-                        <option value="archive">Archive</option>
-                      </select>
+                {filtersOpen && (
+                  <div className="absolute left-0 right-0 top-11 z-50 rounded-xl border border-[var(--border-default)] bg-[var(--card-bg)] p-4 shadow-2xl shadow-black/50">
+                    <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+                      <span className="text-xs font-semibold text-[var(--text-primary)]">Search Filters</span>
+                      <button type="button" onClick={clearFilters} className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+                        Clear All
+                      </button>
                     </div>
 
-                    {/* Connected Account */}
-                    <div>
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Connected Account</label>
-                      <select value={filterAccountId} onChange={(e) => setFilterAccountId(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="">All Accounts</option>
-                        {accounts.map((acc) => (
-                          <option key={acc.id} value={acc.id}>{acc.email} ({acc.provider})</option>
-                        ))}
-                      </select>
-                    </div>
+                    <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="text-[11px] font-medium text-[var(--text-muted)]">File Type</label>
+                        <select
+                          value={filterKind}
+                          onChange={(e) => setFilterKind(e.target.value)}
+                          className="sd-input mt-1 block h-9 w-full rounded-lg px-2.5 text-xs"
+                        >
+                          <option value="">All Types</option>
+                          <option value="image">Image</option>
+                          <option value="video">Video</option>
+                          <option value="pdf">PDF</option>
+                          <option value="doc">Document</option>
+                          <option value="archive">Archive</option>
+                        </select>
+                      </div>
 
-                    {/* Size range */}
-                    <div>
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Size Range (MB)</label>
-                      <div className="mt-1 flex items-center gap-2">
-                        <input type="number" placeholder="Min" value={filterMinSize} onChange={(e) => setFilterMinSize(e.target.value)} className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none" />
-                        <span className="text-slate-400 text-xs font-semibold">to</span>
-                        <input type="number" placeholder="Max" value={filterMaxSize} onChange={(e) => setFilterMaxSize(e.target.value)} className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none" />
+                      <div>
+                        <label className="text-[11px] font-medium text-[var(--text-muted)]">Connected Account</label>
+                        <select
+                          value={filterAccountId}
+                          onChange={(e) => setFilterAccountId(e.target.value)}
+                          className="sd-input mt-1 block h-9 w-full rounded-lg px-2.5 text-xs"
+                        >
+                          <option value="">All Accounts</option>
+                          {accounts.map((acc) => (
+                            <option key={acc.id} value={acc.id}>
+                              {acc.email} ({acc.provider})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-[11px] font-medium text-[var(--text-muted)]">Size Range (MB)</label>
+                        <div className="mt-1 flex items-center gap-2">
+                          <Input type="number" placeholder="Min" value={filterMinSize} onChange={(e) => setFilterMinSize(e.target.value)} className="h-9 text-xs" />
+                          <span className="text-xs text-[var(--text-muted)]">–</span>
+                          <Input type="number" placeholder="Max" value={filterMaxSize} onChange={(e) => setFilterMaxSize(e.target.value)} className="h-9 text-xs" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[11px] font-medium text-[var(--text-muted)]">Date Range</label>
+                        <div className="mt-1 flex items-center gap-2">
+                          <Input type="date" value={filterStartDate} onChange={(e) => setFilterStartDate(e.target.value)} className="h-9 text-xs" />
+                          <span className="text-xs text-[var(--text-muted)]">–</span>
+                          <Input type="date" value={filterEndDate} onChange={(e) => setFilterEndDate(e.target.value)} className="h-9 text-xs" />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Date range */}
-                    <div>
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Date Range</label>
-                      <div className="mt-1 flex items-center gap-2">
-                        <input type="date" value={filterStartDate} onChange={(e) => setFilterStartDate(e.target.value)} className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none" />
-                        <span className="text-slate-400 text-xs font-semibold">to</span>
-                        <input type="date" value={filterEndDate} onChange={(e) => setFilterEndDate(e.target.value)} className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none" />
-                      </div>
+                    <div className="mt-4 flex justify-end gap-2 border-t border-[var(--border-subtle)] pt-3">
+                      <Button variant="outline" size="sm" type="button" onClick={() => setFiltersOpen(false)}>Cancel</Button>
+                      <Button size="sm" type="button" onClick={applyFilters}>Apply</Button>
                     </div>
                   </div>
+                )}
+              </div>
 
-                  <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
-                    <Button variant="outline" size="sm" type="button" onClick={() => setFiltersOpen(false)}>Cancel</Button>
-                    <Button variant="default" size="sm" type="button" onClick={applyFilters}>Apply Filters</Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            {/* Header actions injected by child pages */}
-            {headerActions ? (
+              {/* Right controls + injected page actions */}
               <div className="hidden lg:flex items-center gap-2 shrink-0">
                 {headerActions}
+                <Button variant="outline" size="icon" aria-label="Toggle theme" onClick={toggleTheme}>
+                  {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                </Button>
+                <div className="relative">
+                  <Button variant="outline" size="icon" className="relative" aria-label="System info" aria-expanded={infoOpen} onClick={() => setInfoOpen(!infoOpen)}>
+                    <Bell className="h-4 w-4" />
+                    {!infoOpen ? <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-500" /> : null}
+                  </Button>
+                  {infoOpen ? <SystemInfoDropdown accounts={accounts} storage={storage} /> : null}
+                </div>
               </div>
-            ) : null}
-             <div className="relative hidden flex-wrap gap-2 lg:flex shrink-0">
-              <Button variant="outline" size="icon" aria-label="Toggle theme" onClick={toggleTheme}>
-                {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-              </Button>
-              <Button variant="outline" size="icon" className="relative" aria-label="System info" aria-expanded={infoOpen} onClick={() => setInfoOpen(!infoOpen)}>
-                <Bell className="h-5 w-5" />
-                {!infoOpen ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-600" /> : null}
-              </Button>
-              {infoOpen ? <SystemInfoDropdown storage={storage} /> : null}
-            </div>
-          </header>
-          <Outlet context={{ setHeaderActions } satisfies DriveLayoutContext} />
+            </header>
+
+            <Outlet context={{ setHeaderActions } satisfies DriveLayoutContext} />
+          </div>
         </section>
       </div>
 
+      {/* Upload Progress Toast */}
       {uploadProgress.open ? (
-        <div className="fixed inset-x-3 bottom-3 z-[70] max-h-[70dvh] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[min(420px,calc(100vw-2.5rem))]">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-            <div className="flex items-center gap-2 font-extrabold text-sm text-slate-950">
-              {uploadProgress.status === 'done' ? <CheckCircle className="h-5 w-5 text-emerald-500" /> : uploadProgress.status === 'partial' || uploadProgress.status === 'error' ? <X className="h-5 w-5 text-red-500" /> : <Upload className="h-5 w-5 text-blue-600" />}
-              {uploadProgress.status === 'done' ? 'Upload complete' : uploadProgress.status === 'partial' ? 'Upload completed with errors' : uploadProgress.status === 'error' ? 'Upload failed' : uploadProgress.percent >= 99 ? 'Processing on server' : 'Uploading files'}
+        <div className="fixed inset-x-3 bottom-3 z-[70] max-h-[70dvh] overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--card-bg)] shadow-2xl shadow-black/60 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[min(400px,calc(100vw-2.5rem))]">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
+              {uploadProgress.status === 'done' ? (
+                <CheckCircle className="h-4 w-4 text-emerald-500" />
+              ) : uploadProgress.status === 'partial' || uploadProgress.status === 'error' ? (
+                <X className="h-4 w-4 text-rose-500" />
+              ) : (
+                <Upload className="h-4 w-4 text-[var(--text-secondary)]" />
+              )}
+              {uploadProgress.status === 'done'
+                ? 'Upload complete'
+                : uploadProgress.status === 'partial'
+                  ? 'Upload completed with errors'
+                  : uploadProgress.status === 'error'
+                    ? 'Upload failed'
+                    : uploadProgress.percent >= 99
+                      ? 'Processing on server'
+                      : 'Uploading files'}
             </div>
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setUploadProgressCollapsed(!uploadProgressCollapsed)}><ChevronDown className={cn("h-4 w-4 transition-transform", uploadProgressCollapsed && "rotate-180")} /></Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setUploadProgress((current) => ({ ...current, open: false }))}><X className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setUploadProgressCollapsed(!uploadProgressCollapsed)}>
+                <ChevronDown className={cn('h-4 w-4 transition-transform', uploadProgressCollapsed && 'rotate-180')} />
+              </Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setUploadProgress((current) => ({ ...current, open: false }))}>
+                <X className="h-4 w-4" />
+              </Button>
             </div>
           </div>
           {!uploadProgressCollapsed && (
             <div className="p-4">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <p className="truncate font-semibold">{uploadProgress.fileName}</p>
-                <span className="text-slate-500">{uploadProgress.percent}%</span>
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <p className="truncate font-medium text-[var(--text-primary)]">{uploadProgress.fileName}</p>
+                <span className="tabular-nums text-[var(--text-secondary)]">{uploadProgress.percent}%</span>
               </div>
-              <div className="mt-3 h-2 rounded-full bg-slate-100">
-                <div className={uploadProgress.status === 'error' || uploadProgress.status === 'partial' ? 'h-full rounded-full bg-red-500' : uploadProgress.status === 'done' ? 'h-full rounded-full bg-emerald-500' : 'h-full rounded-full bg-blue-600'} style={{ width: `${uploadProgress.percent}%` }} />
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--elevated-bg)]">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-all',
+                    uploadProgress.status === 'error' || uploadProgress.status === 'partial'
+                      ? 'bg-rose-500'
+                      : uploadProgress.status === 'done'
+                        ? 'bg-emerald-500'
+                        : 'bg-[var(--text-primary)]',
+                  )}
+                  style={{ width: `${uploadProgress.percent}%` }}
+                />
               </div>
               {uploadProgress.files.length > 0 ? (
-                <div className="mt-4 grid max-h-64 gap-3 overflow-y-auto pr-1 text-slate-950">
+                <div className="mt-3.5 grid max-h-60 gap-2 overflow-y-auto pr-1">
                   {uploadProgress.files.map((file, index) => (
-                    <div key={`${file.name}-${file.size}-${index}`} className="grid gap-1 rounded-xl bg-slate-50 p-3">
-                      <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
-                        <p className="min-w-0 flex-1 truncate font-semibold" title={file.name}>{file.name}</p>
-                        <span className="shrink-0 text-xs text-slate-500">{file.percent}%</span>
+                    <div key={`${file.name}-${file.size}-${index}`} className="grid gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--elevated-bg)] p-2.5">
+                      <div className="flex min-w-0 items-center justify-between gap-3 text-xs">
+                        <p className="min-w-0 flex-1 truncate font-medium text-[var(--text-primary)]" title={file.name}>{file.name}</p>
+                        <span className="shrink-0 tabular-nums text-[var(--text-muted)]">{file.percent}%</span>
                       </div>
-                      <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
-                        <span>{formatBytes(file.size)}</span>
+                      <div className="flex items-center justify-between gap-3 text-[11px] text-[var(--text-muted)]">
+                        <span className="tabular-nums">{formatBytes(file.size)}</span>
                         <div className="flex items-center gap-2">
                           {file.status === 'error' && (
-                            <Button variant="default" className="h-6 px-2 text-[11px] font-extrabold text-white bg-blue-600 hover:bg-blue-700 shadow-none border-none" onClick={() => retryFailedUpload(file.name)}>
+                            <Button size="sm" className="h-6 px-2 text-[11px]" onClick={() => retryFailedUpload(file.name)}>
                               Retry
                             </Button>
                           )}
-                          <span className={file.status === 'error' ? 'font-semibold text-red-600' : file.status === 'done' ? 'font-semibold text-emerald-600' : 'font-semibold text-blue-600'}>
+                          <span
+                            className={
+                              file.status === 'error'
+                                ? 'font-medium text-rose-400'
+                                : file.status === 'done'
+                                  ? 'font-medium text-emerald-400'
+                                  : 'font-medium text-[var(--text-secondary)]'
+                            }
+                          >
                             {file.status === 'error' ? 'Failed' : file.status === 'done' ? 'Done' : file.percent >= 99 ? 'Processing' : 'Uploading'}
                           </span>
                         </div>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-slate-200">
-                        <div className={file.status === 'error' ? 'h-full rounded-full bg-red-500' : file.status === 'done' ? 'h-full rounded-full bg-emerald-500' : 'h-full rounded-full bg-blue-600'} style={{ width: `${file.percent}%` }} />
                       </div>
                     </div>
                   ))}

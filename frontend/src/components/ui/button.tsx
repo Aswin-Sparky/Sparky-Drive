@@ -3,20 +3,25 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500/50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer',
   {
     variants: {
       variant: {
-        default: 'bg-blue-600 text-white shadow-[0_8px_18px_rgba(37,99,235,0.25)] hover:bg-blue-700',
-        outline: 'border border-slate-200 bg-white text-slate-950 shadow-sm hover:bg-slate-50',
-        ghost: 'text-slate-700 hover:bg-slate-100',
-        soft: 'bg-slate-100 text-slate-950 shadow-sm hover:bg-slate-200',
-        danger: 'text-orange-600 hover:bg-orange-50',
+        default:
+          'bg-[var(--accent-primary)] text-[var(--accent-primary-text)] hover:bg-[var(--accent-primary-hover)]',
+        outline:
+          'border border-[var(--border-default)] bg-[var(--elevated-bg)] text-[var(--text-primary)] hover:bg-[var(--elevated-hover)] hover:border-[var(--border-strong)]',
+        ghost:
+          'text-[var(--text-secondary)] hover:bg-[var(--elevated-bg)] hover:text-[var(--text-primary)]',
+        soft:
+          'bg-[var(--elevated-bg)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--elevated-hover)]',
+        danger:
+          'border border-rose-500/25 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20',
       },
       size: {
-        default: 'h-11 px-4 py-2',
-        sm: 'h-9 px-3',
-        icon: 'h-11 w-11',
+        default: 'h-9 px-3.5 py-2',
+        sm: 'h-8 px-3 text-xs',
+        icon: 'h-9 w-9',
       },
     },
     defaultVariants: {

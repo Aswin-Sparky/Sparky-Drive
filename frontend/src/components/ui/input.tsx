@@ -4,7 +4,10 @@ import { cn } from '@/lib/utils'
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
-      className={cn('h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100', className)}
+      className={cn(
+        'h-9 w-full rounded-lg border border-[var(--border-default)] bg-[var(--elevated-bg)] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--border-strong)] focus:ring-2 focus:ring-neutral-500/20',
+        className,
+      )}
       {...props}
     />
   )

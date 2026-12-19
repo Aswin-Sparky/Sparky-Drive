@@ -1,34 +1,23 @@
-# Stage 1: Build Backend
-FROM node:20-alpine AS builder
 
-WORKDIR /app
-
-# Copy dependencies
-COPY package*.json ./
-COPY backend/package*.json ./backend/
-
-# Install in backend
-WORKDIR /app/backend
-RUN npm ci
-
-# Copy source and config files from root
-WORKDIR /app
-COPY prisma ./prisma
-COPY tsconfig.json ./backend/tsconfig.json
-COPY src ./backend/src
-
-WORKDIR /app/backend
-RUN npm run build && npx prisma generate
-
-# Stage 2: Production Runtime
 FROM node:20-alpine
 
 WORKDIR /app
 
-COPY --from=builder /app/backend/dist ./dist
-COPY --from=builder /app/backend/node_modules ./node_modules
-WORKDIR /app/backend
+# Copy backend dependencies
+COPY backend/package*.json ./
+
+RUN npm ci
+
+# Copy Prisma schema and migrations
+COPY backend/prisma ./prisma
+
+# Copy TypeScript configuration and source
+COPY backend/tsconfig.json ./tsconfig.json
+COPY backend/src ./src
+
+# Generate Prisma client and compile TypeScript
+RUN npx prisma generate && npm run build
 
 EXPOSE 4000
 
-CMD ["node", "dist/app.js"]
+CMD ["sh", "-c", "npm run db:migrate:deploy && npm run seed:google-config:docker && node dist/server.js"]

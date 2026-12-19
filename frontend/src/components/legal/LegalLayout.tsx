@@ -17,7 +17,7 @@ export function LegalLayout({
     <main className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <Link to="/all-files" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-3 group">
             <BrandLogo className="h-10 w-10" />
             <div className="flex items-center gap-1.5">
               <span className="text-xl font-extrabold tracking-tight text-slate-950 group-hover:text-blue-600 transition-colors">
@@ -27,9 +27,12 @@ export function LegalLayout({
             </div>
           </Link>
           <div className="flex items-center gap-4 text-sm font-semibold">
-            <Link to="/login" className="inline-flex items-center gap-1.5 text-slate-600 hover:text-blue-600">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-slate-600 hover:text-blue-600">
               <ArrowLeft className="h-4 w-4" />
-              Back to Login
+              Back to Home
+            </Link>
+            <Link to="/login" className="text-blue-600 hover:underline">
+              Login
             </Link>
           </div>
         </header>
@@ -45,8 +48,9 @@ export function LegalLayout({
           </div>
 
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-500">
-            <span>&copy; {new Date().getFullYear()} Sparky&apos;s Drive. Operated by [Operator / Organization Name].</span>
+            <span>&copy; {new Date().getFullYear()} Sparky&apos;s Drive. All rights reserved.</span>
             <div className="flex items-center gap-4">
+              <Link to="/" className="hover:text-blue-600 hover:underline">Home</Link>
               <Link to="/privacy-policy" className="hover:text-blue-600 hover:underline">Privacy Policy</Link>
               <Link to="/terms" className="hover:text-blue-600 hover:underline">Terms of Service</Link>
             </div>

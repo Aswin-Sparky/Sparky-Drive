@@ -16,6 +16,7 @@ import { PublicFilePage } from '@/pages/PublicFilePage'
 import { ApiManagementPage } from '@/pages/ApiManagementPage'
 import { TrashPage } from '@/pages/TrashPage'
 import { ActivityLogPage } from '@/pages/ActivityLogPage'
+import { HomePage } from '@/pages/HomePage'
 import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage'
 import { TermsPage } from '@/pages/TermsPage'
 import { UploadProvider } from '@/context/UploadContext'
@@ -25,6 +26,7 @@ function App() {
   return (
     <UploadProvider>
       <Routes>
+      <Route path="/" element={<HomePage />} />
       <Route path="login" element={<LoginPage />} />
       <Route path="register" element={<RegisterPage />} />
       <Route path="google-auth" element={<GoogleAuthPage />} />
@@ -35,7 +37,6 @@ function App() {
       <Route path="terms" element={<TermsPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<DriveLayout />}>
-          <Route index element={<Navigate to="/all-files" replace />} />
           <Route path="all-files" element={<AllFilesPage />} />
           <Route path="quota" element={<QuotaTrackerPage />} />
           <Route path="shared" element={<SharedPage />} />
@@ -48,7 +49,7 @@ function App() {
           <Route path="api" element={<ApiManagementPage />} />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/all-files" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </UploadProvider>
   )

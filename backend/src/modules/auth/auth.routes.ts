@@ -37,7 +37,7 @@ const loginRateLimiter = createRateLimiter({
 
 const tokenRateLimiter = createRateLimiter({
   windowMs: 15 * 60_000,
-  max: 30,
+  max: 120,
   keyPrefix: 'auth-token',
   code: 'AUTH_RATE_LIMITED',
   message: 'Too many authentication requests. Please try again later.',

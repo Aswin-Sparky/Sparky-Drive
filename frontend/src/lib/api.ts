@@ -2,41 +2,72 @@ import { clearAuthSession, getAccessToken, getRefreshToken, setAccessToken } fro
 
 const isProd = import.meta.env.PROD
 const rawApiUrl = import.meta.env.VITE_API_URL
-export const API_URL = (rawApiUrl && rawApiUrl !== 'http://localhost:4000')
-  ? rawApiUrl
-  : (isProd ? '/api' : 'http://localhost:4000')
-
+export const API_URL =
+  rawApiUrl && rawApiUrl !== 'http://localhost:4000'
+    ? rawApiUrl
+    : isProd
+      ? '/api'
+      : 'http://localhost:4000'
 
 type ApiOptions = RequestInit & { skipAuth?: boolean; retry?: boolean }
 
-async function refreshAccessToken() {
-  const refreshToken = getRefreshToken()
-  if (!refreshToken) return false
-  const response = await fetch(`${API_URL}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
-  })
-  if (!response.ok) return false
-  const data = await response.json() as { accessToken: string }
-  setAccessToken(data.accessToken)
-  return true
+let inFlightRefresh: Promise<boolean> | null = null
+
+async function refreshAccessToken(): Promise<boolean> {
+  if (inFlightRefresh) return inFlightRefresh
+
+  inFlightRefresh = (async () => {
+    try {
+      const refreshToken = getRefreshToken()
+      if (!refreshToken) return false
+      const response = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      })
+      if (!response.ok) return false
+      const data = (await response.json()) as { accessToken: string }
+      setAccessToken(data.accessToken)
+      return true
+    } catch {
+      return false
+    } finally {
+      inFlightRefresh = null
+    }
+  })()
+
+  return inFlightRefresh
 }
 
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const headers = new Headers(options.headers)
   const token = getAccessToken()
   if (!options.skipAuth && token) headers.set('Authorization', `Bearer ${token}`)
-  if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
 
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers })
-  if (response.status === 401 && options.retry !== false && !options.skipAuth && await refreshAccessToken()) {
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...options, headers })
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error'
+    throw new Error(
+      message === 'Failed to fetch'
+        ? `Failed to reach backend (${API_URL}). Check that the backend is running and allows this origin in FRONTEND_URL/CORS_ORIGINS.`
+        : message,
+    )
+  }
+
+  if (response.status === 401 && options.retry !== false && !options.skipAuth && (await refreshAccessToken())) {
     return apiFetch<T>(path, { ...options, retry: false })
   }
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: response.statusText }))
-    if (response.status === 401) clearAuthSession()
+    if (response.status === 401 && !options.skipAuth) {
+      clearAuthSession()
+    }
     throw new Error(error.message ?? 'Request failed')
   }
 

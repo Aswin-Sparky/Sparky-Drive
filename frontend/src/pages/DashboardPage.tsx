@@ -145,6 +145,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
   const [message, setMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
 
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
@@ -154,20 +155,21 @@ export function DashboardPage() {
 
   async function loadDashboard() {
     setLoading(true)
+    setErrorMessage('')
     try {
       const [summaryRes, breakdownRes, accountsRes, filesRes, foldersRes, recentFoldersRes, invitesRes, logsRes] =
         await Promise.all([
-          apiFetch<StorageSummary>('/storage/summary').catch(() => null),
-          apiFetch<StorageBreakdown>('/storage/breakdown').catch(() => ({ photo: '0', video: '0', document: '0' })),
-          apiFetch<{ accounts: ConnectedAccount[] }>('/connected-accounts').catch(() => ({ accounts: [] })),
-          apiFetch<{ files: BackendFile[] }>('/files').catch(() => ({ files: [] })),
-          apiFetch<{ folders: BackendFolder[] }>('/folders?all=1').catch(() => ({ folders: [] })),
-          apiFetch<{ folders: BackendFolder[] }>('/folders/recent?limit=4').catch(() => ({ folders: [] })),
-          apiFetch<InvitesResponse>('/invites').catch(() => ({ sent: [], received: [] })),
-          apiFetch<{ logs: AuditLog[] }>('/audit-logs').catch(() => ({ logs: [] })),
+          apiFetch<StorageSummary>('/storage/summary'),
+          apiFetch<StorageBreakdown>('/storage/breakdown'),
+          apiFetch<{ accounts: ConnectedAccount[] }>('/connected-accounts'),
+          apiFetch<{ files: BackendFile[] }>('/files'),
+          apiFetch<{ folders: BackendFolder[] }>('/folders?all=1'),
+          apiFetch<{ folders: BackendFolder[] }>('/folders/recent?limit=4'),
+          apiFetch<InvitesResponse>('/invites'),
+          apiFetch<{ logs: AuditLog[] }>('/audit-logs'),
         ])
 
-      if (summaryRes) setSummary(summaryRes)
+      setSummary(summaryRes)
       setBreakdown(breakdownRes)
       setAccounts(accountsRes.accounts)
       setFiles(filesRes.files)
@@ -175,6 +177,8 @@ export function DashboardPage() {
       setRecentFolders(recentFoldersRes.folders)
       setSharedCount(invitesRes.sent.length + invitesRes.received.length)
       setLogs(logsRes.logs.slice(0, 4))
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to load dashboard data')
     } finally {
       setLoading(false)
     }
@@ -296,6 +300,15 @@ export function DashboardPage() {
           </Button>
         </div>
       </div>
+
+      {errorMessage ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+          <span>{errorMessage}</span>
+          <Button size="sm" variant="outline" onClick={() => loadDashboard()}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
 
       {message ? (
         <div className="rounded-lg border border-[var(--border-default)] bg-[var(--elevated-bg)] px-3.5 py-2.5 text-xs text-[var(--text-primary)]">

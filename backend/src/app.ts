@@ -19,7 +19,23 @@ import { systemRouter } from './modules/system/system.routes.js'
 export const app = express()
 app.set('trust proxy', true)
 
-app.use(cors({ origin: env.FRONTEND_URL }))
+const allowedOrigins = new Set(
+  [
+    env.FRONTEND_URL,
+    ...(env.CORS_ORIGINS ? env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean) : []),
+  ].map((origin) => origin.replace(/\/+$/, '')),
+)
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true)
+      const normalized = origin.replace(/\/+$/, '')
+      if (allowedOrigins.has(normalized)) return callback(null, true)
+      return callback(new Error(`CORS origin not allowed: ${origin}`))
+    },
+  }),
+)
 app.use(express.json({ limit: '1mb' }))
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }))

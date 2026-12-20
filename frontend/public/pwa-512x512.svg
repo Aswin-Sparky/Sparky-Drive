@@ -1,18 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sparky's Drive">
   <defs>
-    <linearGradient id="sd-bg-512" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0ea5e9"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+    <linearGradient id="sd-sq-512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22242a"/>
+      <stop offset="100%" stop-color="#0b0c0f"/>
+    </linearGradient>
+    <linearGradient id="sd-cloud-512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#9ca3af"/>
     </linearGradient>
     <linearGradient id="sd-bolt-512" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fde047"/>
       <stop offset="100%" stop-color="#f59e0b"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="#ffffff"/>
-  <path fill="none" stroke="url(#sd-bg-512)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" d="M144 336h-8a80 80 0 0 1-12.8-158.4A104 104 0 0 1 324 152a84 84 0 0 1 44 155.2"/>
-  <path fill="#f59e0b" d="M160 176h72l20 28h84a24 24 0 0 1 24 24v96H136V200a24 24 0 0 1 24-24Z"/>
-  <path fill="url(#sd-bg-512)" d="M128 228a20 20 0 0 1 20-20h80l20 24h104a20 20 0 0 1 20 20l-20 104a20 20 0 0 1-20 20H136a20 20 0 0 1-20-20l12-128Z"/>
-  <path fill="#ffffff" d="M248 256a44 44 0 0 0-42.4 32.8 32 32 0 0 0 6.4 63.2h76a32 32 0 0 0 5.6-63.2A44 44 0 0 0 248 256Zm0 24 24 25.6h-14.4V336h-19.2v-30.4H224L248 280Z"/>
-  <path fill="url(#sd-bolt-512)" stroke="#ffffff" stroke-width="12" stroke-linejoin="round" d="M408 244 340 328h36.8L356 396l76-88h-36.8L408 244Z"/>
+  <rect width="512" height="512" rx="116" fill="url(#sd-sq-512)"/>
+  <rect x="4" y="4" width="504" height="504" rx="112" fill="none" stroke="#374151" stroke-width="5"/>
+  <path fill="none" stroke="url(#sd-cloud-512)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" d="M192 328h-24a72 72 0 0 1-11.2-142.4A96 96 0 0 1 342.4 160a76 76 0 0 1 13.6 150.4H320"/>
+  <path fill="url(#sd-bolt-512)" d="M292 188 192 308h65.6l-29.6 112L328 300h-65.6l29.6-112Z"/>
 </svg>
